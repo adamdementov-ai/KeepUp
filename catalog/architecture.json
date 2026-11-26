@@ -1,0 +1,157 @@
+{
+  "schemaVersion": 1,
+  "id": "architecture",
+  "name": "Web app architecture",
+  "kind": "architecture",
+  "detect": {
+    "always": true
+  },
+  "capabilities": [
+    {
+      "id": "arch.request-lifecycle",
+      "title": "The request lifecycle",
+      "track": "architecture",
+      "level": "foundational",
+      "description": "Trace a user action from browser through network, platform, framework, your code, external services and data stores, and back.",
+      "prerequisites": []
+    },
+    {
+      "id": "arch.client-server-boundary",
+      "title": "The client/server boundary",
+      "track": "architecture",
+      "level": "foundational",
+      "description": "What runs where, what crosses the network, what the browser can see and tamper with.",
+      "prerequisites": [
+        "arch.request-lifecycle"
+      ]
+    },
+    {
+      "id": "arch.trust-boundaries",
+      "title": "Trust boundaries and input handling",
+      "track": "architecture",
+      "level": "foundational",
+      "description": "Every input from outside is untrusted; validate at boundaries; least privilege.",
+      "prerequisites": [
+        "arch.client-server-boundary"
+      ]
+    },
+    {
+      "id": "arch.secrets",
+      "title": "Secrets and configuration",
+      "track": "architecture",
+      "level": "foundational",
+      "description": "Keeping keys out of code, git and client bundles; per-environment config; rotation after leaks.",
+      "prerequisites": [
+        "arch.client-server-boundary"
+      ]
+    },
+    {
+      "id": "arch.authz-design",
+      "title": "Designing authorization",
+      "track": "architecture",
+      "level": "intermediate",
+      "description": "Where access rules live, ownership checks, multi-tenant isolation, admin paths.",
+      "prerequisites": [
+        "arch.trust-boundaries"
+      ]
+    },
+    {
+      "id": "arch.data-flow-state",
+      "title": "Data flow and where state lives",
+      "track": "architecture",
+      "level": "intermediate",
+      "description": "Source of truth, caches, derived data, client vs server state, consistency between them.",
+      "prerequisites": [
+        "arch.request-lifecycle"
+      ]
+    },
+    {
+      "id": "arch.reliability",
+      "title": "Failures, timeouts, retries and idempotency",
+      "track": "architecture",
+      "level": "intermediate",
+      "description": "Every network call can fail or repeat; timeouts, retries with backoff, idempotency keys, graceful degradation.",
+      "prerequisites": [
+        "arch.request-lifecycle"
+      ]
+    },
+    {
+      "id": "arch.async-work",
+      "title": "Background jobs and queues",
+      "track": "architecture",
+      "level": "intermediate",
+      "description": "Moving slow work out of the request, queues/cron/jobs, at-least-once delivery.",
+      "prerequisites": [
+        "arch.reliability"
+      ]
+    },
+    {
+      "id": "arch.caching-performance",
+      "title": "Caching and performance",
+      "track": "architecture",
+      "level": "intermediate",
+      "description": "Where latency comes from, CDN/HTTP/data caches, invalidation, N+1 queries, bundle size.",
+      "prerequisites": [
+        "arch.data-flow-state"
+      ]
+    },
+    {
+      "id": "arch.deployment-environments",
+      "title": "Deployment and environments",
+      "track": "architecture",
+      "level": "foundational",
+      "description": "Build vs runtime, environments (local, preview, production), config per environment, rollbacks.",
+      "prerequisites": [
+        "arch.secrets"
+      ]
+    },
+    {
+      "id": "arch.scaling",
+      "title": "Stateless services and scaling",
+      "track": "architecture",
+      "level": "intermediate",
+      "description": "Horizontal scaling, why instances must be stateless, shared stores, serverless trade-offs.",
+      "prerequisites": [
+        "arch.deployment-environments"
+      ]
+    },
+    {
+      "id": "arch.observability",
+      "title": "Logging, monitoring and debugging production",
+      "track": "architecture",
+      "level": "intermediate",
+      "description": "Structured logs, correlation ids, error tracking, metrics and alerts; how to find a failing request.",
+      "prerequisites": [
+        "arch.request-lifecycle"
+      ]
+    },
+    {
+      "id": "arch.security-common",
+      "title": "Common web vulnerabilities",
+      "track": "architecture",
+      "level": "intermediate",
+      "description": "XSS, CSRF, SSRF, injection, insecure direct object references, dependency risk (OWASP Top 10 lens).",
+      "prerequisites": [
+        "arch.trust-boundaries"
+      ]
+    },
+    {
+      "id": "arch.cost",
+      "title": "Cost drivers",
+      "track": "architecture",
+      "level": "advanced",
+      "description": "What you pay for: requests, compute time, egress, database, email/AI API usage; runaway-cost failure modes.",
+      "prerequisites": [
+        "arch.deployment-environments"
+      ]
+    },
+    {
+      "id": "arch.testing-strategy",
+      "title": "Testing strategy",
+      "track": "architecture",
+      "level": "intermediate",
+      "description": "Unit vs integration vs end-to-end, what to test in an AI-written codebase, using tests to verify AI changes.",
+      "prerequisites": []
+    }
+  ]
+}

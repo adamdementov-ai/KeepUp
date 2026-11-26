@@ -1,0 +1,105 @@
+{
+  "schemaVersion": 1,
+  "id": "css",
+  "name": "CSS",
+  "kind": "language",
+  "detect": {
+    "files": [
+      "*.css",
+      "*.scss",
+      "tailwind.config.*",
+      "postcss.config.*"
+    ],
+    "dependencies": [
+      "tailwindcss",
+      "sass",
+      "styled-components",
+      "@emotion/react"
+    ]
+  },
+  "capabilities": [
+    {
+      "id": "css.cascade-specificity",
+      "title": "Cascade, specificity and inheritance",
+      "track": "language",
+      "level": "foundational",
+      "description": "How the browser decides which rule wins: origin, specificity, order, !important; which properties inherit.",
+      "prerequisites": []
+    },
+    {
+      "id": "css.box-model",
+      "title": "The box model and sizing",
+      "track": "language",
+      "level": "foundational",
+      "description": "content/padding/border/margin, box-sizing, width/height vs min/max, margin collapse.",
+      "prerequisites": []
+    },
+    {
+      "id": "css.flexbox",
+      "title": "Flexbox layout",
+      "track": "language",
+      "level": "foundational",
+      "description": "display:flex, main vs cross axis, justify-content, align-items, gap, flex-grow/shrink/basis, wrapping.",
+      "prerequisites": [
+        "css.box-model"
+      ]
+    },
+    {
+      "id": "css.grid",
+      "title": "CSS Grid layout",
+      "track": "language",
+      "level": "intermediate",
+      "description": "grid-template-columns/rows, fr units, repeat/minmax, areas, auto-fill vs auto-fit.",
+      "prerequisites": [
+        "css.box-model"
+      ]
+    },
+    {
+      "id": "css.responsive",
+      "title": "Responsive design",
+      "track": "language",
+      "level": "foundational",
+      "description": "Viewport meta, fluid units (%, rem, vw, clamp), media and container queries, mobile-first.",
+      "prerequisites": [
+        "css.flexbox"
+      ]
+    },
+    {
+      "id": "css.positioning",
+      "title": "Positioning and stacking",
+      "track": "language",
+      "level": "intermediate",
+      "description": "static/relative/absolute/fixed/sticky, containing blocks, z-index and stacking contexts.",
+      "prerequisites": [
+        "css.box-model"
+      ]
+    },
+    {
+      "id": "css.custom-properties-theming",
+      "title": "Custom properties and theming",
+      "track": "language",
+      "level": "intermediate",
+      "description": "CSS variables, dark mode via prefers-color-scheme or a data attribute, design tokens.",
+      "prerequisites": []
+    },
+    {
+      "id": "css.utility-frameworks",
+      "title": "Utility-first CSS (Tailwind)",
+      "track": "language",
+      "level": "foundational",
+      "description": "How utility classes map to CSS, responsive and state variants, config/theme, purging, when to extract components.",
+      "prerequisites": [
+        "css.flexbox"
+      ],
+      "lookFor": "tailwind.config, className strings of utilities"
+    },
+    {
+      "id": "css.transitions-animation",
+      "title": "Transitions and animation",
+      "track": "language",
+      "level": "intermediate",
+      "description": "transition, keyframes, transform/opacity for performance, prefers-reduced-motion.",
+      "prerequisites": []
+    }
+  ]
+}

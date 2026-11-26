@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "id": "html",
+  "name": "HTML",
+  "kind": "language",
+  "detect": {
+    "files": [
+      "*.html",
+      "*.jsx",
+      "*.tsx"
+    ],
+    "dependencies": []
+  },
+  "capabilities": [
+    {
+      "id": "html.semantics",
+      "title": "Semantic elements and document structure",
+      "track": "language",
+      "level": "foundational",
+      "description": "Choose elements by meaning (header, main, nav, section, article, button, a) so browsers, assistive tech and search engines understand the page.",
+      "prerequisites": [],
+      "lookFor": "div/span with onClick, missing <main>, heading levels skipped"
+    },
+    {
+      "id": "html.forms",
+      "title": "Forms, inputs and labels",
+      "track": "language",
+      "level": "foundational",
+      "description": "Build forms with form, label, input types, required, name attributes and native submission behaviour.",
+      "prerequisites": [
+        "html.semantics"
+      ]
+    },
+    {
+      "id": "html.accessibility",
+      "title": "Accessibility basics",
+      "track": "language",
+      "level": "intermediate",
+      "description": "Accessible names, alt text, focus order, keyboard operability, ARIA only when native semantics are not enough, colour contrast.",
+      "prerequisites": [
+        "html.semantics"
+      ],
+      "lookFor": "icon-only buttons without labels, aria-* misuse, outline:none"
+    },
+    {
+      "id": "html.head-metadata",
+      "title": "Head, metadata and SEO",
+      "track": "language",
+      "level": "foundational",
+      "description": "title, meta description, viewport, Open Graph tags, canonical URLs, favicons.",
+      "prerequisites": []
+    },
+    {
+      "id": "html.media",
+      "title": "Images and media",
+      "track": "language",
+      "level": "foundational",
+      "description": "img with width/height and alt, responsive images (srcset/sizes), lazy loading, video/audio elements.",
+      "prerequisites": []
+    },
+    {
+      "id": "html.links-navigation",
+      "title": "Links vs buttons, and navigation",
+      "track": "language",
+      "level": "foundational",
+      "description": "Use <a href> to navigate and <button> to act; target/rel; client-side routing links.",
+      "prerequisites": [
+        "html.semantics"
+      ]
+    }
+  ]
+}

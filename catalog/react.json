@@ -1,0 +1,113 @@
+{
+  "schemaVersion": 1,
+  "id": "react",
+  "name": "React",
+  "kind": "language",
+  "detect": {
+    "dependencies": [
+      "react",
+      "react-dom"
+    ]
+  },
+  "capabilities": [
+    {
+      "id": "react.components-jsx",
+      "title": "Components and JSX",
+      "track": "language",
+      "level": "foundational",
+      "description": "Components as functions of props, JSX expressions, composition and children, conditional rendering.",
+      "prerequisites": []
+    },
+    {
+      "id": "react.state",
+      "title": "State and events",
+      "track": "language",
+      "level": "foundational",
+      "description": "useState, event handlers, controlled inputs, state as a snapshot, updater functions.",
+      "prerequisites": [
+        "react.components-jsx"
+      ]
+    },
+    {
+      "id": "react.lists-keys",
+      "title": "Rendering lists and keys",
+      "track": "language",
+      "level": "foundational",
+      "description": "map to elements, stable keys, why index keys break reordering.",
+      "prerequisites": [
+        "react.components-jsx"
+      ]
+    },
+    {
+      "id": "react.effects",
+      "title": "Effects and their pitfalls",
+      "track": "language",
+      "level": "intermediate",
+      "description": "useEffect for synchronising with external systems, dependency arrays, cleanup, why most data derivation should not be an effect.",
+      "prerequisites": [
+        "react.state"
+      ],
+      "lookFor": "useEffect that sets state from props, missing deps"
+    },
+    {
+      "id": "react.lifting-state-context",
+      "title": "Sharing state: lifting and context",
+      "track": "language",
+      "level": "intermediate",
+      "description": "Lifting state up, prop drilling, Context for app-wide values, when to reach for a store.",
+      "prerequisites": [
+        "react.state"
+      ]
+    },
+    {
+      "id": "react.data-fetching",
+      "title": "Data fetching in React",
+      "track": "language",
+      "level": "intermediate",
+      "description": "Loading/error states, race conditions, libraries (TanStack Query, SWR), server-side fetching in frameworks.",
+      "prerequisites": [
+        "react.effects"
+      ]
+    },
+    {
+      "id": "react.forms-actions",
+      "title": "Forms and actions",
+      "track": "language",
+      "level": "intermediate",
+      "description": "Controlled vs uncontrolled, form libraries, React 19 actions/useActionState/useFormStatus, optimistic UI.",
+      "prerequisites": [
+        "react.state"
+      ]
+    },
+    {
+      "id": "react.rendering-performance",
+      "title": "Rendering and performance",
+      "track": "language",
+      "level": "advanced",
+      "description": "When components re-render, memo/useMemo/useCallback, React Compiler, avoiding unnecessary work.",
+      "prerequisites": [
+        "react.state"
+      ]
+    },
+    {
+      "id": "react.refs",
+      "title": "Refs and the DOM",
+      "track": "language",
+      "level": "intermediate",
+      "description": "useRef for DOM nodes and mutable values, forwarding refs, focus management.",
+      "prerequisites": [
+        "react.state"
+      ]
+    },
+    {
+      "id": "react.hooks-custom",
+      "title": "Custom hooks",
+      "track": "language",
+      "level": "intermediate",
+      "description": "Extracting reusable stateful logic, rules of hooks.",
+      "prerequisites": [
+        "react.effects"
+      ]
+    }
+  ]
+}

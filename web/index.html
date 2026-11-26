@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="keepup-token" content="__KEEPUP_TOKEN__">
+  <title>KeepUp</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232f6fed'/%3E%3Cpath d='M8 21l6-6 4 4 7-8' stroke='white' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/styles.css">
+  <!-- Pinned CDN libraries. See docs/01-architecture.md#browser-libraries -->
+  <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/lib/marked.umd.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@antv/g6@5.0.51/dist/g6.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/@antv/g2@5.2.12/dist/g2.min.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a href="#/" class="brand" aria-label="KeepUp home">
+      <svg viewBox="0 0 32 32" width="24" height="24" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--accent)"/><path d="M8 21l6-6 4 4 7-8" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>KeepUp</span>
+    </a>
+    <nav id="crumbs" class="crumbs" aria-label="Breadcrumb"></nav>
+    <div class="topbar-right">
+      <span id="ai-pill" class="pill" title="How live AI requests are answered">AI: …</span>
+      <button id="theme-toggle" class="icon-btn" type="button" aria-label="Toggle dark mode">◐</button>
+    </div>
+  </header>
+  <main id="app" class="app" tabindex="-1"><p class="muted">Loading…</p></main>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>

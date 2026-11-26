@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "id": "github-actions",
+  "name": "Git & GitHub Actions",
+  "kind": "platform",
+  "detect": {
+    "files": [
+      ".github/workflows/*",
+      ".gitignore"
+    ],
+    "dependencies": []
+  },
+  "capabilities": [
+    {
+      "id": "git.basics",
+      "title": "Git fundamentals",
+      "track": "language",
+      "level": "foundational",
+      "description": "Commits, branches, merges vs rebases, reading history and diffs, .gitignore.",
+      "prerequisites": []
+    },
+    {
+      "id": "git.collaboration",
+      "title": "Pull requests and reviews",
+      "track": "language",
+      "level": "foundational",
+      "description": "Branch workflows, PRs, reviewing AI-generated diffs, resolving conflicts.",
+      "prerequisites": [
+        "git.basics"
+      ]
+    },
+    {
+      "id": "gha.workflows",
+      "title": "GitHub Actions workflows",
+      "track": "language",
+      "level": "intermediate",
+      "description": "Triggers, jobs, steps, runners, caching, matrix builds.",
+      "prerequisites": [
+        "git.basics"
+      ]
+    },
+    {
+      "id": "gha.secrets-oidc",
+      "title": "Secrets and OIDC in CI",
+      "track": "language",
+      "level": "intermediate",
+      "description": "Repository secrets, environments, OIDC/workload identity instead of long-lived keys.",
+      "prerequisites": [
+        "gha.workflows"
+      ]
+    }
+  ]
+}

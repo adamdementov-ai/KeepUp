@@ -1,0 +1,121 @@
+{
+  "schemaVersion": 1,
+  "id": "nextjs",
+  "name": "Next.js",
+  "kind": "language",
+  "detect": {
+    "dependencies": [
+      "next"
+    ],
+    "files": [
+      "next.config.*",
+      "app/",
+      "pages/"
+    ]
+  },
+  "capabilities": [
+    {
+      "id": "nextjs.routing",
+      "title": "App Router file-based routing",
+      "track": "language",
+      "level": "foundational",
+      "description": "app/ directory, page/layout/loading/error files, dynamic segments, route groups, Link and navigation.",
+      "prerequisites": [
+        "react.components-jsx"
+      ]
+    },
+    {
+      "id": "nextjs.rsc",
+      "title": "Server vs Client Components",
+      "track": "language",
+      "level": "intermediate",
+      "description": "Components are server-rendered by default; 'use client' creates a client boundary; what can cross it (serialisable props).",
+      "prerequisites": [
+        "nextjs.routing",
+        "react.state"
+      ],
+      "lookFor": "'use client' at top of files, server-only imports"
+    },
+    {
+      "id": "nextjs.data-fetching-caching",
+      "title": "Data fetching and caching",
+      "track": "language",
+      "level": "advanced",
+      "description": "fetch in Server Components, caching and revalidation (revalidate, revalidatePath/Tag, dynamic rendering), version differences between 14 and 15.",
+      "prerequisites": [
+        "nextjs.rsc"
+      ]
+    },
+    {
+      "id": "nextjs.route-handlers",
+      "title": "Route handlers",
+      "track": "language",
+      "level": "intermediate",
+      "description": "app/api/**/route.ts exporting GET/POST, NextRequest/NextResponse, status codes, runtime choice.",
+      "prerequisites": [
+        "nextjs.routing",
+        "http.basics"
+      ]
+    },
+    {
+      "id": "nextjs.server-actions",
+      "title": "Server Actions",
+      "track": "language",
+      "level": "intermediate",
+      "description": "'use server' functions called from forms and components; validation and auth inside actions; they are public endpoints.",
+      "prerequisites": [
+        "nextjs.rsc"
+      ],
+      "lookFor": "'use server'"
+    },
+    {
+      "id": "nextjs.middleware",
+      "title": "Middleware",
+      "track": "language",
+      "level": "intermediate",
+      "description": "middleware.ts matchers, redirects/rewrites, auth gating, edge runtime limits.",
+      "prerequisites": [
+        "nextjs.routing"
+      ]
+    },
+    {
+      "id": "nextjs.env-vars",
+      "title": "Environment variables in Next.js",
+      "track": "language",
+      "level": "foundational",
+      "description": "Server-only vs NEXT_PUBLIC_ variables, build-time inlining, .env files and precedence.",
+      "prerequisites": [],
+      "lookFor": "NEXT_PUBLIC_ prefixes"
+    },
+    {
+      "id": "nextjs.rendering-modes",
+      "title": "Static, dynamic and streaming rendering",
+      "track": "language",
+      "level": "advanced",
+      "description": "SSG vs SSR vs ISR vs streaming with Suspense; what makes a route dynamic.",
+      "prerequisites": [
+        "nextjs.data-fetching-caching"
+      ]
+    },
+    {
+      "id": "nextjs.metadata-assets",
+      "title": "Metadata, images and fonts",
+      "track": "language",
+      "level": "foundational",
+      "description": "metadata export, next/image, next/font, public/ assets.",
+      "prerequisites": [
+        "nextjs.routing"
+      ]
+    },
+    {
+      "id": "nextjs.build-deploy",
+      "title": "Building and deploying Next.js",
+      "track": "language",
+      "level": "intermediate",
+      "description": "next build output, standalone mode for containers, next start, PORT, image optimisation in production.",
+      "prerequisites": [
+        "nextjs.routing"
+      ]
+    }
+  ]
+}

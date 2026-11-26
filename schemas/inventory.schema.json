@@ -1,0 +1,330 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://keepup.local/schemas/inventory.schema.json",
+  "title": "KeepUp capability inventory",
+  "description": "Written by the keepup-scan / keepup-recheck skills. See docs/02-capability-inventory.md.",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "project",
+    "fingerprint",
+    "technologies",
+    "capabilities",
+    "history"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "project": {
+      "type": "object",
+      "required": [
+        "name",
+        "slug"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "slug": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"
+        },
+        "path": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Relative to the KeepUp folder, e.g. ../my-app"
+        },
+        "summary": {
+          "type": "string"
+        },
+        "isExample": {
+          "type": "boolean"
+        }
+      }
+    },
+    "fingerprint": {
+      "type": "object",
+      "required": [
+        "gitHead",
+        "scannedAt"
+      ],
+      "properties": {
+        "gitHead": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "scannedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "scannedBy": {
+          "type": "string"
+        },
+        "manifests": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "technologies": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/technology"
+      }
+    },
+    "capabilities": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/capability"
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/finding"
+      }
+    },
+    "history": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/historyEntry"
+      }
+    }
+  },
+  "$defs": {
+    "evidence": {
+      "type": "object",
+      "required": [
+        "file"
+      ],
+      "properties": {
+        "file": {
+          "type": "string"
+        },
+        "lines": {
+          "type": "string",
+          "description": "e.g. 12-30"
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    },
+    "technology": {
+      "type": "object",
+      "required": [
+        "id",
+        "name"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        },
+        "catalog": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "role": {
+          "type": "string"
+        }
+      }
+    },
+    "capability": {
+      "type": "object",
+      "required": [
+        "id",
+        "title",
+        "track",
+        "technology",
+        "level",
+        "description",
+        "whyItMatters",
+        "evidence",
+        "prerequisites",
+        "risk"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._-]*$"
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 90
+        },
+        "track": {
+          "enum": [
+            "language",
+            "architecture"
+          ]
+        },
+        "technology": {
+          "type": "string"
+        },
+        "level": {
+          "enum": [
+            "foundational",
+            "intermediate",
+            "advanced"
+          ]
+        },
+        "description": {
+          "type": "string"
+        },
+        "whyItMatters": {
+          "type": "string"
+        },
+        "evidence": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/evidence"
+          }
+        },
+        "prerequisites": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "catalogRef": {
+          "type": "string"
+        },
+        "risk": {
+          "enum": [
+            "low",
+            "medium",
+            "high"
+          ]
+        },
+        "riskNote": {
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "new",
+            "changed",
+            "stable",
+            "removed"
+          ]
+        }
+      }
+    },
+    "finding": {
+      "type": "object",
+      "required": [
+        "id",
+        "severity",
+        "title"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "severity": {
+          "enum": [
+            "info",
+            "warning",
+            "critical"
+          ]
+        },
+        "title": {
+          "type": "string"
+        },
+        "detail": {
+          "type": "string"
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/evidence"
+          }
+        },
+        "capabilities": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "resolved": {
+          "type": "boolean"
+        }
+      }
+    },
+    "historyEntry": {
+      "type": "object",
+      "required": [
+        "id",
+        "scannedAt",
+        "kind"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "scannedAt": {
+          "type": "string"
+        },
+        "gitHead": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "previousGitHead": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "kind": {
+          "enum": [
+            "initial",
+            "recheck",
+            "rescan"
+          ]
+        },
+        "summary": {
+          "type": "string"
+        },
+        "commits": {
+          "type": "integer"
+        },
+        "added": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "changed": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "removed": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

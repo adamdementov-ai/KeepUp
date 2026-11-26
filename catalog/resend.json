@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "id": "resend",
+  "name": "Resend",
+  "kind": "platform",
+  "detect": {
+    "dependencies": [
+      "resend",
+      "@react-email/components"
+    ]
+  },
+  "capabilities": [
+    {
+      "id": "resend.send",
+      "title": "Sending email with the Resend API",
+      "track": "language",
+      "level": "foundational",
+      "description": "resend.emails.send, from/to/subject/html or react, handling the {data, error} response, server-only API key.",
+      "prerequisites": [
+        "js.async"
+      ]
+    },
+    {
+      "id": "resend.domains-deliverability",
+      "title": "Domains and deliverability",
+      "track": "language",
+      "level": "intermediate",
+      "description": "Verified sending domains, SPF/DKIM/DMARC DNS records, why mail lands in spam, sandbox onboarding@resend.dev sender.",
+      "prerequisites": []
+    },
+    {
+      "id": "resend.react-email",
+      "title": "Email templates with React Email",
+      "track": "language",
+      "level": "intermediate",
+      "description": "Building templates as components, rendering to HTML, email-client CSS limitations.",
+      "prerequisites": [
+        "react.components-jsx"
+      ]
+    },
+    {
+      "id": "resend.idempotency-retries",
+      "title": "Idempotency keys and retries",
+      "track": "language",
+      "level": "intermediate",
+      "description": "idempotencyKey to avoid duplicate sends, which errors to retry, rate limits.",
+      "prerequisites": [
+        "resend.send"
+      ]
+    },
+    {
+      "id": "resend.webhooks-events",
+      "title": "Delivery events and webhooks",
+      "track": "language",
+      "level": "advanced",
+      "description": "delivered/bounced/complained events, verifying webhook signatures, suppressing bad addresses.",
+      "prerequisites": [
+        "http.webhooks"
+      ]
+    }
+  ]
+}

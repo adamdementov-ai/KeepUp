@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "id": "fastapi",
+  "name": "FastAPI",
+  "kind": "language",
+  "detect": {
+    "dependencies": [
+      "fastapi",
+      "uvicorn"
+    ]
+  },
+  "capabilities": [
+    {
+      "id": "fastapi.routes",
+      "title": "Path operations and routing",
+      "track": "language",
+      "level": "foundational",
+      "description": "@app.get/post, path and query parameters, APIRouter, response codes.",
+      "prerequisites": [
+        "python.functions",
+        "http.basics"
+      ]
+    },
+    {
+      "id": "fastapi.pydantic-models",
+      "title": "Request/response models with Pydantic",
+      "track": "language",
+      "level": "foundational",
+      "description": "Body models, validation errors (422), response_model, settings via pydantic-settings.",
+      "prerequisites": [
+        "python.typing"
+      ]
+    },
+    {
+      "id": "fastapi.dependencies",
+      "title": "Dependency injection",
+      "track": "language",
+      "level": "intermediate",
+      "description": "Depends for DB sessions, auth, settings; yield dependencies for cleanup.",
+      "prerequisites": [
+        "fastapi.routes"
+      ]
+    },
+    {
+      "id": "fastapi.async-sync",
+      "title": "Async vs sync endpoints",
+      "track": "language",
+      "level": "intermediate",
+      "description": "When to use async def, threadpool for sync def, not blocking the event loop.",
+      "prerequisites": [
+        "python.async"
+      ]
+    },
+    {
+      "id": "fastapi.deploy",
+      "title": "Running FastAPI in production",
+      "track": "language",
+      "level": "intermediate",
+      "description": "uvicorn/gunicorn workers, PORT, CORS middleware, health checks.",
+      "prerequisites": [
+        "fastapi.routes"
+      ]
+    }
+  ]
+}

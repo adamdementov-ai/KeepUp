@@ -1,0 +1,137 @@
+{
+  "schemaVersion": 1,
+  "id": "javascript-typescript",
+  "name": "JavaScript / TypeScript",
+  "kind": "language",
+  "detect": {
+    "files": [
+      "*.js",
+      "*.ts",
+      "*.tsx",
+      "tsconfig.json"
+    ],
+    "dependencies": [
+      "typescript"
+    ]
+  },
+  "capabilities": [
+    {
+      "id": "js.values-types",
+      "title": "Values, types and equality",
+      "track": "language",
+      "level": "foundational",
+      "description": "Primitives vs objects, references, === vs ==, truthiness, null vs undefined, optional chaining and nullish coalescing.",
+      "prerequisites": []
+    },
+    {
+      "id": "js.functions-closures",
+      "title": "Functions, closures and this",
+      "track": "language",
+      "level": "foundational",
+      "description": "Arrow vs function, closures capturing variables, callbacks, higher-order functions.",
+      "prerequisites": [
+        "js.values-types"
+      ]
+    },
+    {
+      "id": "js.arrays-objects",
+      "title": "Working with arrays and objects",
+      "track": "language",
+      "level": "foundational",
+      "description": "map/filter/reduce/find, spread and destructuring, immutability patterns, Object.entries.",
+      "prerequisites": [
+        "js.values-types"
+      ]
+    },
+    {
+      "id": "js.async",
+      "title": "Promises and async/await",
+      "track": "language",
+      "level": "foundational",
+      "description": "Promise states, await, error propagation with try/catch, Promise.all/allSettled, the missing-await bug.",
+      "prerequisites": [
+        "js.functions-closures"
+      ],
+      "lookFor": "un-awaited promises, .then chains mixed with await"
+    },
+    {
+      "id": "js.event-loop",
+      "title": "The event loop",
+      "track": "language",
+      "level": "intermediate",
+      "description": "Call stack, microtasks vs macrotasks, why setTimeout(0) runs later, blocking the main thread.",
+      "prerequisites": [
+        "js.async"
+      ]
+    },
+    {
+      "id": "js.modules",
+      "title": "Modules and imports",
+      "track": "language",
+      "level": "foundational",
+      "description": "ES modules, named vs default exports, import paths and aliases, tree-shaking, CommonJS interop.",
+      "prerequisites": []
+    },
+    {
+      "id": "js.errors",
+      "title": "Error handling",
+      "track": "language",
+      "level": "foundational",
+      "description": "throw, Error subclasses, try/catch/finally, surfacing errors vs swallowing them.",
+      "prerequisites": [
+        "js.async"
+      ],
+      "lookFor": "empty catch blocks, catch that only console.logs"
+    },
+    {
+      "id": "js.validation",
+      "title": "Validating untrusted input",
+      "track": "language",
+      "level": "foundational",
+      "description": "Checking type/shape/size at boundaries, schema libraries (zod, valibot), parse-don't-validate.",
+      "prerequisites": [
+        "js.values-types"
+      ],
+      "lookFor": "zod schemas, req.json() used without checks"
+    },
+    {
+      "id": "ts.type-basics",
+      "title": "TypeScript type basics",
+      "track": "language",
+      "level": "foundational",
+      "description": "Annotations, inference, interfaces vs type aliases, unions and literal types, optional properties.",
+      "prerequisites": [
+        "js.values-types"
+      ]
+    },
+    {
+      "id": "ts.narrowing-generics",
+      "title": "Narrowing, generics and utility types",
+      "track": "language",
+      "level": "intermediate",
+      "description": "typeof/in/discriminated-union narrowing, generics, Partial/Pick/Omit/Record, as const, satisfies.",
+      "prerequisites": [
+        "ts.type-basics"
+      ]
+    },
+    {
+      "id": "ts.any-escape-hatches",
+      "title": "Type escape hatches and their risks",
+      "track": "language",
+      "level": "intermediate",
+      "description": "any, as casts, non-null !, @ts-ignore: what they hide and when they are justified.",
+      "prerequisites": [
+        "ts.type-basics"
+      ],
+      "lookFor": "as any, ! assertions, @ts-ignore"
+    },
+    {
+      "id": "js.tooling",
+      "title": "Package managers, scripts and tooling",
+      "track": "language",
+      "level": "foundational",
+      "description": "package.json scripts, lockfiles, semver ranges, dev vs prod dependencies, linters/formatters, environment variables in Node.",
+      "prerequisites": []
+    }
+  ]
+}

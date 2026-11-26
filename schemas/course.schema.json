@@ -1,0 +1,960 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://keepup.local/schemas/course.schema.json",
+  "title": "KeepUp course",
+  "description": "Written by the keepup-build-course skill. See docs/03-course-format.md, docs/04-activity-types.md, docs/05-visuals.md.",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "project",
+    "title",
+    "tracks",
+    "lessons",
+    "basedOn"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "project": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string"
+    },
+    "generatedAt": {
+      "type": "string"
+    },
+    "generatedBy": {
+      "type": "string"
+    },
+    "basedOn": {
+      "type": "object",
+      "properties": {
+        "gitHead": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "inventoryScannedAt": {
+          "type": "string"
+        }
+      }
+    },
+    "defaults": {
+      "type": "object",
+      "properties": {
+        "passScore": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      }
+    },
+    "tracks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "sequence"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "sequence": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "lessons": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/lesson"
+      }
+    }
+  },
+  "$defs": {
+    "lesson": {
+      "type": "object",
+      "required": [
+        "id",
+        "title",
+        "track",
+        "capabilities",
+        "sections"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._-]*$"
+        },
+        "title": {
+          "type": "string"
+        },
+        "track": {
+          "enum": [
+            "language",
+            "architecture"
+          ]
+        },
+        "level": {
+          "enum": [
+            "foundational",
+            "intermediate",
+            "advanced"
+          ]
+        },
+        "estimatedMinutes": {
+          "type": "number"
+        },
+        "capabilities": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          }
+        },
+        "prerequisites": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "summary": {
+          "type": "string"
+        },
+        "objectives": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "optional": {
+          "type": "boolean"
+        },
+        "retired": {
+          "type": "boolean"
+        },
+        "status": {
+          "enum": [
+            "new",
+            "updated"
+          ]
+        },
+        "passScore": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "sections": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/section"
+          }
+        },
+        "branches": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/branch"
+          }
+        },
+        "next": {
+          "type": "string"
+        }
+      }
+    },
+    "section": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "markdown"
+          ],
+          "properties": {
+            "type": {
+              "const": "markdown"
+            },
+            "markdown": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "markdown"
+          ],
+          "properties": {
+            "type": {
+              "const": "callout"
+            },
+            "tone": {
+              "enum": [
+                "info",
+                "warning",
+                "success"
+              ]
+            },
+            "title": {
+              "type": "string"
+            },
+            "markdown": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "code"
+          ],
+          "properties": {
+            "type": {
+              "const": "code"
+            },
+            "code": {
+              "type": "string"
+            },
+            "language": {
+              "type": "string"
+            },
+            "file": {
+              "type": "string"
+            },
+            "lines": {
+              "type": "string"
+            },
+            "caption": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "visual"
+          ],
+          "properties": {
+            "type": {
+              "const": "visual"
+            },
+            "visual": {
+              "$ref": "#/$defs/visual"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "activity"
+          ],
+          "properties": {
+            "type": {
+              "const": "activity"
+            },
+            "activity": {
+              "$ref": "#/$defs/activity"
+            }
+          }
+        }
+      ]
+    },
+    "activity": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "id",
+            "type",
+            "prompt",
+            "options"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9._-]*$"
+            },
+            "prompt": {
+              "type": "string"
+            },
+            "capabilities": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "weight": {
+              "type": "number",
+              "minimum": 0
+            },
+            "explanation": {
+              "type": "string"
+            },
+            "type": {
+              "const": "multiple-choice"
+            },
+            "multiple": {
+              "type": "boolean"
+            },
+            "options": {
+              "type": "array",
+              "minItems": 2,
+              "items": {
+                "type": "object",
+                "required": [
+                  "id",
+                  "text"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "text": {
+                    "type": "string"
+                  },
+                  "correct": {
+                    "type": "boolean"
+                  },
+                  "feedback": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "id",
+            "type",
+            "prompt",
+            "code",
+            "answer"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9._-]*$"
+            },
+            "prompt": {
+              "type": "string"
+            },
+            "capabilities": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "weight": {
+              "type": "number",
+              "minimum": 0
+            },
+            "explanation": {
+              "type": "string"
+            },
+            "type": {
+              "const": "predict-output"
+            },
+            "language": {
+              "enum": [
+                "javascript",
+                "typescript",
+                "ts",
+                "jsx",
+                "tsx",
+                "react",
+                "html",
+                "css",
+                "python",
+                "py"
+              ]
+            },
+            "code": {
+              "type": "string"
+            },
+            "answer": {
+              "type": "string"
+            },
+            "acceptable": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "caseSensitive": {
+              "type": "boolean"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "id",
+            "type",
+            "prompt",
+            "language",
+            "starter",
+            "solution",
+            "tests"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9._-]*$"
+            },
+            "prompt": {
+              "type": "string"
+            },
+            "capabilities": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "weight": {
+              "type": "number",
+              "minimum": 0
+            },
+            "explanation": {
+              "type": "string"
+            },
+            "type": {
+              "const": "code-exercise"
+            },
+            "language": {
+              "enum": [
+                "javascript",
+                "typescript",
+                "ts",
+                "jsx",
+                "tsx",
+                "react",
+                "html",
+                "css",
+                "python",
+                "py"
+              ]
+            },
+            "starter": {
+              "type": "string"
+            },
+            "solution": {
+              "type": "string"
+            },
+            "fixture": {
+              "type": "string"
+            },
+            "tests": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "required": [
+                  "name",
+                  "code"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "code": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "hints": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "id",
+            "type",
+            "prompt",
+            "items",
+            "correctOrder"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9._-]*$"
+            },
+            "prompt": {
+              "type": "string"
+            },
+            "capabilities": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "weight": {
+              "type": "number",
+              "minimum": 0
+            },
+            "explanation": {
+              "type": "string"
+            },
+            "type": {
+              "const": "ordering"
+            },
+            "items": {
+              "type": "array",
+              "minItems": 3,
+              "items": {
+                "type": "object",
+                "required": [
+                  "id",
+                  "text"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "text": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "correctOrder": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "id",
+            "type",
+            "prompt",
+            "rubric"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9._-]*$"
+            },
+            "prompt": {
+              "type": "string"
+            },
+            "capabilities": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "weight": {
+              "type": "number",
+              "minimum": 0
+            },
+            "explanation": {
+              "type": "string"
+            },
+            "type": {
+              "const": "free-response"
+            },
+            "rubric": {
+              "type": "array",
+              "minItems": 2,
+              "items": {
+                "oneOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "object",
+                    "required": [
+                      "point"
+                    ],
+                    "properties": {
+                      "point": {
+                        "type": "string"
+                      },
+                      "weight": {
+                        "type": "number"
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "modelAnswer": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "id",
+            "type",
+            "language"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9._-]*$"
+            },
+            "prompt": {
+              "type": "string"
+            },
+            "capabilities": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "weight": {
+              "type": "number",
+              "minimum": 0
+            },
+            "explanation": {
+              "type": "string"
+            },
+            "type": {
+              "const": "playground"
+            },
+            "language": {
+              "enum": [
+                "javascript",
+                "typescript",
+                "ts",
+                "jsx",
+                "tsx",
+                "react",
+                "html",
+                "css",
+                "python",
+                "py"
+              ]
+            },
+            "starter": {
+              "type": "string"
+            },
+            "fixture": {
+              "type": "string"
+            }
+          }
+        }
+      ]
+    },
+    "branch": {
+      "type": "object",
+      "required": [
+        "goto"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "goto": {
+          "type": "string",
+          "description": "lesson id, $next, $return or $end"
+        },
+        "kind": {
+          "enum": [
+            "remediate",
+            "deepen",
+            "skip",
+            "advance"
+          ]
+        },
+        "label": {
+          "type": "string"
+        },
+        "when": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "always": {
+              "type": "boolean"
+            },
+            "scoreBelow": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "scoreAtLeast": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "activityScoreBelow": {
+              "type": "object",
+              "required": [
+                "activity",
+                "value"
+              ],
+              "properties": {
+                "activity": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                }
+              }
+            },
+            "activityScoreAtLeast": {
+              "type": "object",
+              "required": [
+                "activity",
+                "value"
+              ],
+              "properties": {
+                "activity": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                }
+              }
+            },
+            "masteryBelow": {
+              "type": "object",
+              "required": [
+                "capability",
+                "value"
+              ],
+              "properties": {
+                "capability": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                }
+              }
+            },
+            "masteryAtLeast": {
+              "type": "object",
+              "required": [
+                "capability",
+                "value"
+              ],
+              "properties": {
+                "capability": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                }
+              }
+            },
+            "attemptsAtLeast": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        }
+      }
+    },
+    "visual": {
+      "type": "object",
+      "required": [
+        "kind"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "flow",
+            "concept-map",
+            "sequence",
+            "layers",
+            "comparison",
+            "chart",
+            "svg"
+          ]
+        },
+        "title": {
+          "type": "string"
+        },
+        "caption": {
+          "type": "string"
+        },
+        "height": {
+          "type": "number"
+        },
+        "direction": {
+          "enum": [
+            "LR",
+            "RL",
+            "TB",
+            "BT"
+          ]
+        },
+        "layout": {
+          "type": "string"
+        },
+        "directed": {
+          "type": "boolean"
+        },
+        "nodes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string"
+              },
+              "group": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "edges": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "source",
+              "target"
+            ],
+            "properties": {
+              "source": {
+                "type": "string"
+              },
+              "target": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "actors": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "steps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "from",
+              "to",
+              "label"
+            ],
+            "properties": {
+              "from": {
+                "type": "string"
+              },
+              "to": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string"
+              },
+              "reply": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        "layers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "title"
+            ],
+            "properties": {
+              "title": {
+                "type": "string"
+              },
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "note": {
+                "type": "string"
+              },
+              "highlight": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        "columns": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "rowHeader": {
+          "type": "string"
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "label": {
+                "type": "string"
+              },
+              "values": {
+                "type": "array"
+              }
+            }
+          }
+        },
+        "spec": {
+          "type": "object",
+          "description": "AntV G2 v5 options"
+        },
+        "svg": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

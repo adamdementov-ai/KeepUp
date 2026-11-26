@@ -1,0 +1,87 @@
+{
+  "schemaVersion": 1,
+  "id": "http-apis",
+  "name": "HTTP & REST APIs",
+  "kind": "language",
+  "detect": {
+    "dependencies": [
+      "axios",
+      "ky",
+      "got",
+      "httpx",
+      "requests"
+    ]
+  },
+  "capabilities": [
+    {
+      "id": "http.basics",
+      "title": "HTTP methods, status codes and headers",
+      "track": "language",
+      "level": "foundational",
+      "description": "GET/POST/PUT/PATCH/DELETE semantics, status code families and common codes, request/response headers, JSON bodies.",
+      "prerequisites": []
+    },
+    {
+      "id": "http.rest-design",
+      "title": "Designing REST endpoints",
+      "track": "language",
+      "level": "intermediate",
+      "description": "Resource naming, idempotent methods, pagination, filtering, versioning, consistent error shapes.",
+      "prerequisites": [
+        "http.basics"
+      ]
+    },
+    {
+      "id": "http.fetch-clients",
+      "title": "Calling APIs from code",
+      "track": "language",
+      "level": "foundational",
+      "description": "fetch/axios/httpx usage, checking res.ok, parsing JSON, timeouts and AbortController.",
+      "prerequisites": [
+        "http.basics"
+      ],
+      "lookFor": "fetch without res.ok check, no timeout"
+    },
+    {
+      "id": "http.auth-schemes",
+      "title": "API authentication schemes",
+      "track": "language",
+      "level": "intermediate",
+      "description": "API keys, Bearer tokens, OAuth 2 basics, where credentials go (headers, not URLs).",
+      "prerequisites": [
+        "http.basics"
+      ]
+    },
+    {
+      "id": "http.cors",
+      "title": "CORS",
+      "track": "language",
+      "level": "intermediate",
+      "description": "Same-origin policy, preflight requests, Access-Control-Allow-* headers, why CORS is not access control.",
+      "prerequisites": [
+        "http.basics"
+      ],
+      "lookFor": "Access-Control-Allow-Origin: *"
+    },
+    {
+      "id": "http.webhooks",
+      "title": "Receiving webhooks",
+      "track": "language",
+      "level": "intermediate",
+      "description": "Signature verification, raw bodies, idempotent handling, responding fast and processing later.",
+      "prerequisites": [
+        "http.basics"
+      ]
+    },
+    {
+      "id": "http.rate-limits",
+      "title": "Rate limits and backoff",
+      "track": "language",
+      "level": "intermediate",
+      "description": "429 responses, Retry-After, exponential backoff with jitter, client-side throttling.",
+      "prerequisites": [
+        "http.fetch-clients"
+      ]
+    }
+  ]
+}

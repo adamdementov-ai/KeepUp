@@ -1,0 +1,13 @@
+{
+  "port": 4477,
+  "workspaceDir": "workspace",
+  "ai": {
+    "provider": "auto",
+    "timeoutMs": 180000,
+    "commands": {
+      "claude": ["claude", "-p"],
+      "codex": ["codex", "exec", "{prompt}"],
+      "gemini": ["gemini", "-p", "{prompt}"]
+    }
+  }
+}

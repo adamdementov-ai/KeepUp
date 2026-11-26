@@ -1,0 +1,12 @@
+node_modules/
+keepup.config.json
+.DS_Store
+
+# Learner state and AI request queues are personal; never commit them.
+workspace/*/progress.json
+workspace/*/queue/
+
+# Scanned projects are personal too. Only the bundled example is tracked.
+workspace/*
+!workspace/example-waitlist/
+!workspace/README.md

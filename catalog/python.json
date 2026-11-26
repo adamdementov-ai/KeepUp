@@ -1,0 +1,104 @@
+{
+  "schemaVersion": 1,
+  "id": "python",
+  "name": "Python",
+  "kind": "language",
+  "detect": {
+    "files": [
+      "*.py",
+      "pyproject.toml",
+      "requirements.txt"
+    ],
+    "dependencies": []
+  },
+  "capabilities": [
+    {
+      "id": "python.core",
+      "title": "Core syntax and data structures",
+      "track": "language",
+      "level": "foundational",
+      "description": "Lists, dicts, sets, tuples, comprehensions, slicing, f-strings, truthiness.",
+      "prerequisites": []
+    },
+    {
+      "id": "python.functions",
+      "title": "Functions, arguments and scope",
+      "track": "language",
+      "level": "foundational",
+      "description": "def, default and keyword arguments, *args/**kwargs, closures, lambdas, decorators (reading them).",
+      "prerequisites": [
+        "python.core"
+      ]
+    },
+    {
+      "id": "python.modules-packaging",
+      "title": "Modules, packages and environments",
+      "track": "language",
+      "level": "foundational",
+      "description": "imports, __init__.py, virtual environments, pip/uv/poetry, requirements vs lock files.",
+      "prerequisites": []
+    },
+    {
+      "id": "python.typing",
+      "title": "Type hints",
+      "track": "language",
+      "level": "intermediate",
+      "description": "Annotations, Optional/Union (X | None), TypedDict, dataclasses, Pydantic models, running a type checker.",
+      "prerequisites": [
+        "python.functions"
+      ]
+    },
+    {
+      "id": "python.errors",
+      "title": "Exceptions",
+      "track": "language",
+      "level": "foundational",
+      "description": "try/except/else/finally, raising, custom exceptions, not swallowing errors.",
+      "prerequisites": [
+        "python.core"
+      ],
+      "lookFor": "bare except:, except Exception: pass"
+    },
+    {
+      "id": "python.async",
+      "title": "asyncio and async/await",
+      "track": "language",
+      "level": "intermediate",
+      "description": "Coroutines, await, event loop, gather, mixing sync and async (blocking calls in async code).",
+      "prerequisites": [
+        "python.functions"
+      ]
+    },
+    {
+      "id": "python.io-http",
+      "title": "Files, JSON and HTTP clients",
+      "track": "language",
+      "level": "foundational",
+      "description": "open/with, pathlib, json, requests/httpx, timeouts.",
+      "prerequisites": [
+        "python.core"
+      ]
+    },
+    {
+      "id": "python.testing",
+      "title": "Testing with pytest",
+      "track": "language",
+      "level": "intermediate",
+      "description": "Test functions, fixtures, parametrize, mocking external calls.",
+      "prerequisites": [
+        "python.functions"
+      ]
+    },
+    {
+      "id": "python.data",
+      "title": "Working with data (pandas basics)",
+      "track": "language",
+      "level": "intermediate",
+      "description": "DataFrames, selecting/filtering, groupby, merging; when plain Python is enough.",
+      "prerequisites": [
+        "python.core"
+      ],
+      "lookFor": "import pandas"
+    }
+  ]
+}

@@ -1,0 +1,249 @@
+{
+  "schemaVersion": 1,
+  "project": {
+    "name": "Example: Waitlist app",
+    "slug": "example-waitlist",
+    "path": null,
+    "isExample": true,
+    "summary": "A bundled, fictional example: a Next.js waitlist site that stores sign-ups in Postgres, sends a confirmation email through Resend, runs a nightly Python stats job, and deploys to Google Cloud Run. Use it to try KeepUp before scanning your own app."
+  },
+  "fingerprint": {
+    "gitHead": "example",
+    "scannedAt": "2026-11-20T10:00:00Z",
+    "scannedBy": "example",
+    "manifests": {}
+  },
+  "technologies": [
+    { "id": "html", "name": "HTML", "catalog": "html", "role": "Markup produced by the React components." },
+    { "id": "css", "name": "CSS", "catalog": "css", "role": "Global styles and layout for the landing page." },
+    { "id": "javascript", "name": "JavaScript / TypeScript", "version": "TS 5.6", "catalog": "javascript-typescript", "role": "Language of the whole web app." },
+    { "id": "react", "name": "React", "version": "19", "catalog": "react", "role": "UI components, including the sign-up form." },
+    { "id": "nextjs", "name": "Next.js", "version": "15 (App Router)", "catalog": "nextjs", "role": "Framework: routing, server components, route handlers." },
+    { "id": "http-apis", "name": "HTTP & REST APIs", "catalog": "http-apis", "role": "POST /api/signup and calls to the Resend API." },
+    { "id": "resend", "name": "Resend", "catalog": "resend", "role": "Sends the confirmation email." },
+    { "id": "python", "name": "Python", "version": "3.12", "catalog": "python", "role": "Nightly stats job in jobs/stats.py." },
+    { "id": "cloud-run", "name": "Google Cloud Run", "catalog": "cloud-run", "role": "Hosts the Next.js container and the stats job." },
+    { "id": "architecture", "name": "Web app architecture", "catalog": "architecture", "role": "How the parts fit together." }
+  ],
+  "capabilities": [
+    {
+      "id": "css.flexbox-layout",
+      "title": "Lay out a page with Flexbox",
+      "track": "language",
+      "technology": "css",
+      "level": "foundational",
+      "description": "Use `display: flex` with `justify-content`, `align-items` and `gap` to place and centre elements without hacks.",
+      "whyItMatters": "The hero section and the sign-up form are centred with Flexbox in `app/globals.css`.",
+      "evidence": [{ "file": "app/globals.css", "lines": "12-30", "note": ".hero uses display:flex" }],
+      "prerequisites": ["html.semantic-structure"],
+      "catalogRef": "css.flexbox",
+      "risk": "low"
+    },
+    {
+      "id": "html.semantic-structure",
+      "title": "Semantic HTML and accessible forms",
+      "track": "language",
+      "technology": "html",
+      "level": "foundational",
+      "description": "Choose elements by meaning (`main`, `form`, `label`, `button`) so browsers, screen readers and search engines understand the page.",
+      "whyItMatters": "The sign-up form must be usable by keyboard and screen-reader users; labels are wired with `htmlFor`.",
+      "evidence": [{ "file": "app/components/SignupForm.tsx", "lines": "20-48", "note": "form, label and input elements" }],
+      "prerequisites": [],
+      "catalogRef": "html.semantics",
+      "risk": "medium"
+    },
+    {
+      "id": "js.async-await",
+      "title": "Promises and async/await",
+      "track": "language",
+      "technology": "javascript",
+      "level": "foundational",
+      "description": "Understand what a Promise is, how `await` pauses an async function, and how errors propagate through `try/catch`.",
+      "whyItMatters": "Every database call and the Resend call in `app/api/signup/route.ts` is awaited; a missing `await` silently drops errors.",
+      "evidence": [{ "file": "app/api/signup/route.ts", "lines": "8-41", "note": "await db.insert(...), await resend.emails.send(...)" }],
+      "prerequisites": [],
+      "catalogRef": "js.async",
+      "risk": "high"
+    },
+    {
+      "id": "js.input-validation",
+      "title": "Validate input at the boundary",
+      "track": "language",
+      "technology": "javascript",
+      "level": "foundational",
+      "description": "Never trust data from the browser: check type, shape and length on the server before using it.",
+      "whyItMatters": "The route handler validates the email before inserting it. Without that, anything can be written to the database.",
+      "evidence": [{ "file": "lib/validate.ts", "lines": "1-18", "note": "isValidEmail()" }],
+      "prerequisites": ["js.async-await"],
+      "catalogRef": "js.validation",
+      "risk": "high"
+    },
+    {
+      "id": "react.state-and-forms",
+      "title": "State and controlled forms in React",
+      "track": "language",
+      "technology": "react",
+      "level": "foundational",
+      "description": "Hold form values and UI status in `useState`, update them from events, and render from state.",
+      "whyItMatters": "`SignupForm` tracks the email value and a `status` of idle / sending / done / error.",
+      "evidence": [{ "file": "app/components/SignupForm.tsx", "lines": "5-19", "note": "useState for email and status" }],
+      "prerequisites": ["html.semantic-structure", "js.async-await"],
+      "catalogRef": "react.state",
+      "risk": "medium"
+    },
+    {
+      "id": "nextjs.server-vs-client",
+      "title": "Server Components vs Client Components",
+      "track": "language",
+      "technology": "nextjs",
+      "level": "intermediate",
+      "description": "In the App Router, components run on the server by default. `'use client'` opts a component (and its imports) into the browser bundle.",
+      "whyItMatters": "`SignupForm` is a Client Component because it uses state; the page around it is a Server Component that can read secrets safely.",
+      "evidence": [
+        { "file": "app/page.tsx", "note": "Server Component, no 'use client'" },
+        { "file": "app/components/SignupForm.tsx", "lines": "1", "note": "'use client'" }
+      ],
+      "prerequisites": ["react.state-and-forms"],
+      "catalogRef": "nextjs.rsc",
+      "risk": "high"
+    },
+    {
+      "id": "nextjs.route-handlers",
+      "title": "Route handlers (app/api/*/route.ts)",
+      "track": "language",
+      "technology": "nextjs",
+      "level": "intermediate",
+      "description": "Export `GET`/`POST` functions from `route.ts` to build HTTP endpoints that run only on the server.",
+      "whyItMatters": "`POST /api/signup` is the only way data gets into the database.",
+      "evidence": [{ "file": "app/api/signup/route.ts", "note": "export async function POST" }],
+      "prerequisites": ["js.async-await", "http.methods-status"],
+      "catalogRef": "nextjs.route-handlers",
+      "risk": "high"
+    },
+    {
+      "id": "http.methods-status",
+      "title": "HTTP methods, status codes and JSON bodies",
+      "track": "language",
+      "technology": "http-apis",
+      "level": "foundational",
+      "description": "Know what GET vs POST mean, what 200/201/400/401/409/429/500 tell a client, and how JSON request and response bodies travel.",
+      "whyItMatters": "The form shows different messages for 201 (joined), 409 (already on the list) and 400 (bad email).",
+      "evidence": [{ "file": "app/api/signup/route.ts", "lines": "15-40", "note": "NextResponse.json(..., { status })" }],
+      "prerequisites": [],
+      "catalogRef": "http.basics",
+      "risk": "medium"
+    },
+    {
+      "id": "python.scripts-and-data",
+      "title": "Python scripts: functions, dicts and comprehensions",
+      "track": "language",
+      "technology": "python",
+      "level": "foundational",
+      "description": "Read and write small Python programs that transform lists of records with functions, dicts and comprehensions.",
+      "whyItMatters": "`jobs/stats.py` groups sign-ups by day and referral source every night.",
+      "evidence": [{ "file": "jobs/stats.py", "note": "group_by_day(), top_sources()" }],
+      "prerequisites": [],
+      "catalogRef": "python.core",
+      "risk": "low"
+    },
+    {
+      "id": "resend.transactional-email",
+      "title": "Sending transactional email with Resend",
+      "track": "language",
+      "technology": "resend",
+      "level": "foundational",
+      "description": "Call the Resend API with a verified sender domain, handle its error response, and keep the API key on the server.",
+      "whyItMatters": "Confirmation emails are sent from the signup route with `RESEND_API_KEY`.",
+      "evidence": [{ "file": "lib/email.ts", "note": "new Resend(process.env.RESEND_API_KEY)" }],
+      "prerequisites": ["js.async-await", "http.methods-status"],
+      "catalogRef": "resend.send",
+      "risk": "high"
+    },
+    {
+      "id": "arch.request-lifecycle",
+      "title": "The request lifecycle: browser to database and back",
+      "track": "architecture",
+      "technology": "architecture",
+      "level": "foundational",
+      "description": "Trace one user action through every layer: browser, framework, your server code, external services, the database, and back.",
+      "whyItMatters": "When a sign-up fails you need to know which hop to look at.",
+      "evidence": [
+        { "file": "app/components/SignupForm.tsx", "note": "fetch('/api/signup')" },
+        { "file": "app/api/signup/route.ts", "note": "validate → insert → send email → respond" }
+      ],
+      "prerequisites": ["http.methods-status"],
+      "catalogRef": "arch.request-lifecycle",
+      "risk": "high"
+    },
+    {
+      "id": "arch.secrets-and-config",
+      "title": "Secrets and configuration",
+      "track": "architecture",
+      "technology": "architecture",
+      "level": "foundational",
+      "description": "Keep API keys and database URLs in environment variables or a secret manager, never in client code or git.",
+      "whyItMatters": "`RESEND_API_KEY` and `DATABASE_URL` come from Cloud Run secrets. Prefixing one with `NEXT_PUBLIC_` would ship it to every visitor.",
+      "evidence": [{ "file": ".env.example", "note": "RESEND_API_KEY, DATABASE_URL" }],
+      "prerequisites": ["nextjs.server-vs-client"],
+      "catalogRef": "arch.secrets",
+      "risk": "high"
+    },
+    {
+      "id": "arch.idempotency-retries",
+      "title": "Failures, retries and idempotency",
+      "track": "architecture",
+      "technology": "architecture",
+      "level": "intermediate",
+      "description": "Assume any network call can fail or be repeated. Design operations so that retrying them does not cause duplicates.",
+      "whyItMatters": "A double-clicked button or a retried request could create two sign-ups and send two emails. The unique index on email and Resend's idempotency key prevent that.",
+      "evidence": [
+        { "file": "db/schema.sql", "note": "UNIQUE (email)" },
+        { "file": "lib/email.ts", "note": "idempotencyKey: `signup-${id}`" }
+      ],
+      "prerequisites": ["arch.request-lifecycle"],
+      "catalogRef": "arch.reliability",
+      "risk": "medium"
+    },
+    {
+      "id": "arch.containers-cloud-run",
+      "title": "Containers and Cloud Run",
+      "track": "architecture",
+      "technology": "cloud-run",
+      "level": "intermediate",
+      "description": "A container image packages your app and its runtime. Cloud Run starts instances of it on demand, scales them to zero, and routes HTTPS traffic to the port in `$PORT`.",
+      "whyItMatters": "The site is deployed by `gcloud run deploy` from the Dockerfile; cold starts and the `PORT` variable both come from this model.",
+      "evidence": [
+        { "file": "Dockerfile", "note": "multi-stage Next.js standalone build" },
+        { "file": ".github/workflows/deploy.yml", "note": "gcloud run deploy" }
+      ],
+      "prerequisites": ["arch.request-lifecycle"],
+      "catalogRef": "cloud-run.services",
+      "risk": "medium"
+    },
+    {
+      "id": "arch.stateless-scaling",
+      "title": "Stateless services and horizontal scaling",
+      "track": "architecture",
+      "technology": "architecture",
+      "level": "intermediate",
+      "description": "Instances can be created and destroyed at any time, so no request may rely on memory or local disk from a previous request. Shared state lives in the database.",
+      "whyItMatters": "Cloud Run may run 0, 1 or 20 copies of the app. An in-memory rate limiter would not work across them.",
+      "evidence": [{ "file": "lib/rate-limit.ts", "note": "uses Postgres, not a Map" }],
+      "prerequisites": ["arch.containers-cloud-run"],
+      "catalogRef": "arch.scaling",
+      "risk": "medium"
+    }
+  ],
+  "history": [
+    {
+      "id": "scan-2026-11-20",
+      "scannedAt": "2026-11-20T10:00:00Z",
+      "gitHead": "example",
+      "kind": "initial",
+      "summary": "Initial scan: 10 technologies, 15 capabilities.",
+      "added": [],
+      "changed": [],
+      "removed": []
+    }
+  ]
+}

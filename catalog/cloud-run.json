@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 1,
+  "id": "cloud-run",
+  "name": "Google Cloud Run",
+  "kind": "platform",
+  "detect": {
+    "files": [
+      "Dockerfile",
+      "service.yaml",
+      "cloudbuild.yaml",
+      ".github/workflows/*"
+    ],
+    "dependencies": []
+  },
+  "capabilities": [
+    {
+      "id": "cloud-run.services",
+      "title": "Cloud Run services and revisions",
+      "track": "language",
+      "level": "foundational",
+      "description": "Deploying a container image as a service, revisions, traffic splitting, the PORT contract, URLs and custom domains.",
+      "prerequisites": []
+    },
+    {
+      "id": "cloud-run.containers",
+      "title": "Containers and Dockerfiles",
+      "track": "language",
+      "level": "foundational",
+      "description": "Images vs containers, Dockerfile layers, multi-stage builds, .dockerignore, base images, image size.",
+      "prerequisites": []
+    },
+    {
+      "id": "cloud-run.config-secrets",
+      "title": "Configuration and Secret Manager",
+      "track": "language",
+      "level": "foundational",
+      "description": "Environment variables, mounting secrets from Secret Manager, per-revision config.",
+      "prerequisites": [
+        "cloud-run.services"
+      ]
+    },
+    {
+      "id": "cloud-run.scaling",
+      "title": "Autoscaling, concurrency and cold starts",
+      "track": "language",
+      "level": "intermediate",
+      "description": "min/max instances, request concurrency, scale to zero, cold-start mitigation, CPU allocation.",
+      "prerequisites": [
+        "cloud-run.services"
+      ]
+    },
+    {
+      "id": "cloud-run.iam-service-accounts",
+      "title": "IAM and service accounts",
+      "track": "language",
+      "level": "intermediate",
+      "description": "Service identity, least-privilege roles, invoker permissions (public vs authenticated), workload identity from CI.",
+      "prerequisites": [
+        "cloud-run.services"
+      ]
+    },
+    {
+      "id": "cloud-run.jobs",
+      "title": "Cloud Run jobs and scheduling",
+      "track": "language",
+      "level": "intermediate",
+      "description": "Jobs vs services, tasks, Cloud Scheduler triggers, retries.",
+      "prerequisites": [
+        "cloud-run.services"
+      ]
+    },
+    {
+      "id": "cloud-run.ci-cd",
+      "title": "Deploying from CI",
+      "track": "language",
+      "level": "intermediate",
+      "description": "gcloud run deploy, Artifact Registry, GitHub Actions with workload identity federation.",
+      "prerequisites": [
+        "cloud-run.containers"
+      ]
+    },
+    {
+      "id": "cloud-run.observability",
+      "title": "Logs, metrics and errors",
+      "track": "language",
+      "level": "intermediate",
+      "description": "Cloud Logging structured logs, request logs, Error Reporting, metrics dashboards.",
+      "prerequisites": [
+        "cloud-run.services"
+      ]
+    }
+  ]
+}

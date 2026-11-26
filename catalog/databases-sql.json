@@ -1,0 +1,111 @@
+{
+  "schemaVersion": 1,
+  "id": "databases-sql",
+  "name": "SQL databases (Postgres)",
+  "kind": "platform",
+  "detect": {
+    "dependencies": [
+      "pg",
+      "postgres",
+      "prisma",
+      "@prisma/client",
+      "drizzle-orm",
+      "@supabase/supabase-js",
+      "sqlalchemy",
+      "psycopg",
+      "psycopg2"
+    ]
+  },
+  "capabilities": [
+    {
+      "id": "db.relational-modelling",
+      "title": "Tables, keys and relationships",
+      "track": "language",
+      "level": "foundational",
+      "description": "Primary and foreign keys, one-to-many/many-to-many, normalisation basics, choosing column types.",
+      "prerequisites": []
+    },
+    {
+      "id": "db.queries",
+      "title": "Writing queries",
+      "track": "language",
+      "level": "foundational",
+      "description": "SELECT/INSERT/UPDATE/DELETE, WHERE, JOIN, ORDER/LIMIT, aggregates, via SQL or an ORM.",
+      "prerequisites": [
+        "db.relational-modelling"
+      ]
+    },
+    {
+      "id": "db.orm",
+      "title": "Using the ORM or query builder",
+      "track": "language",
+      "level": "foundational",
+      "description": "How the project's ORM (Prisma, Drizzle, SQLAlchemy, Supabase client) maps to SQL; inspecting generated queries.",
+      "prerequisites": [
+        "db.queries"
+      ]
+    },
+    {
+      "id": "db.migrations",
+      "title": "Schema migrations",
+      "track": "language",
+      "level": "intermediate",
+      "description": "Migration files, applying them in each environment, backwards-compatible changes, rollbacks.",
+      "prerequisites": [
+        "db.relational-modelling"
+      ]
+    },
+    {
+      "id": "db.constraints-indexes",
+      "title": "Constraints and indexes",
+      "track": "language",
+      "level": "intermediate",
+      "description": "UNIQUE, NOT NULL, CHECK, foreign key actions; indexes and when queries use them.",
+      "prerequisites": [
+        "db.queries"
+      ]
+    },
+    {
+      "id": "db.transactions",
+      "title": "Transactions and consistency",
+      "track": "language",
+      "level": "advanced",
+      "description": "ACID basics, when several writes must be atomic, isolation anomalies, locking.",
+      "prerequisites": [
+        "db.queries"
+      ]
+    },
+    {
+      "id": "db.injection-safety",
+      "title": "Parameterised queries and SQL injection",
+      "track": "language",
+      "level": "foundational",
+      "description": "Never interpolate user input into SQL; placeholders and ORM safety; raw query escape hatches.",
+      "prerequisites": [
+        "db.queries"
+      ],
+      "lookFor": "template strings inside SQL, $queryRawUnsafe"
+    },
+    {
+      "id": "db.connections-pooling",
+      "title": "Connections and pooling",
+      "track": "language",
+      "level": "advanced",
+      "description": "Connection limits, pools, serverless connection storms, poolers (PgBouncer, Supabase pooler).",
+      "prerequisites": [
+        "db.orm"
+      ]
+    },
+    {
+      "id": "db.row-level-security",
+      "title": "Row-level security (Supabase/Postgres)",
+      "track": "language",
+      "level": "intermediate",
+      "description": "RLS policies, anon vs service-role keys, why the anon key in the browser is only safe with RLS.",
+      "prerequisites": [
+        "db.queries"
+      ],
+      "lookFor": "supabase anon key, service_role key"
+    }
+  ]
+}

@@ -1,0 +1,1726 @@
+{
+  "schemaVersion": 1,
+  "project": "example-waitlist",
+  "title": "Example: Waitlist app",
+  "generatedAt": "2026-11-20T10:30:00Z",
+  "generatedBy": "example",
+  "basedOn": {
+    "gitHead": "example",
+    "inventoryScannedAt": "2026-11-20T10:00:00Z"
+  },
+  "defaults": {
+    "passScore": 0.7
+  },
+  "tracks": [
+    {
+      "id": "mixed",
+      "title": "Mixed path",
+      "description": "Language and architecture lessons interleaved, so each concept is followed by where it sits in the system.",
+      "sequence": [
+        "html-css-layout",
+        "js-async",
+        "arch-request-flow",
+        "js-validation",
+        "react-signup-form",
+        "nextjs-server-client",
+        "arch-secrets",
+        "arch-email-reliability",
+        "python-stats",
+        "arch-cloud-run"
+      ]
+    },
+    {
+      "id": "language",
+      "title": "Languages & platforms",
+      "description": "The languages, frameworks and services in your stack: HTML, CSS, TypeScript, React, Next.js, Python, HTTP APIs and Resend.",
+      "sequence": [
+        "html-css-layout",
+        "js-async",
+        "js-validation",
+        "react-signup-form",
+        "nextjs-server-client",
+        "python-stats"
+      ]
+    },
+    {
+      "id": "architecture",
+      "title": "Architecture",
+      "description": "How the pieces fit: request flow, secrets, reliability, deployment and scaling.",
+      "sequence": [
+        "arch-request-flow",
+        "arch-secrets",
+        "arch-email-reliability",
+        "arch-cloud-run"
+      ]
+    }
+  ],
+  "lessons": [
+    {
+      "id": "html-css-layout",
+      "title": "Semantic HTML and Flexbox: the sign-up hero",
+      "track": "language",
+      "level": "foundational",
+      "estimatedMinutes": 12,
+      "capabilities": [
+        "html.semantic-structure",
+        "css.flexbox-layout"
+      ],
+      "summary": "Why your form uses label/input/button, and how Flexbox centres the hero.",
+      "objectives": [
+        "Explain why a <label> must be connected to its <input>",
+        "Use display:flex, flex-direction, align-items and gap to build a layout"
+      ],
+      "sections": [
+        {
+          "type": "markdown",
+          "markdown": "Your landing page is mostly one thing: a **hero** section with a heading and a sign-up form. Two small skills hold it up.\n\n**Semantic HTML** means choosing elements by what they *mean*. A `<form>` tells the browser that Enter submits it. A `<label for=\"email\">` tells screen readers what the input is for, and makes clicking the text focus the field. A `<div>` with an onClick looks like a button but does neither.\n\n**Flexbox** is how the hero centres everything. One container gets `display: flex`, and its *direct children* are laid out along a main axis (`flex-direction`). `justify-content` positions children along that axis, `align-items` across it, and `gap` spaces them."
+        },
+        {
+          "type": "code",
+          "file": "app/globals.css",
+          "lines": "12-24",
+          "language": "css",
+          "code": ".hero {\n  display: flex;\n  flex-direction: column;\n  align-items: center;   /* centre horizontally (cross axis of a column) */\n  gap: 1.5rem;\n  padding: 6rem 1rem;\n}\n.signup {\n  display: flex;          /* row by default */\n  gap: 8px;\n}",
+          "caption": "From your app. Note how `align-items` centres *horizontally* because the main axis is vertical."
+        },
+        {
+          "type": "visual",
+          "visual": {
+            "kind": "layers",
+            "title": "How the hero is nested",
+            "layers": [
+              {
+                "title": "section.hero (flex, column)",
+                "items": [
+                  "h1",
+                  "p.tagline",
+                  "form.signup"
+                ]
+              },
+              {
+                "title": "form.signup (flex, row, gap 8px)",
+                "items": [
+                  "label",
+                  "input#email",
+                  "button[type=submit]"
+                ],
+                "highlight": true
+              }
+            ],
+            "caption": "Flex only affects *direct* children: the hero places the form, the form places its own fields."
+          }
+        },
+        {
+          "type": "activity",
+          "activity": {
+            "id": "label-why",
+            "type": "multiple-choice",
+            "prompt": "Your AI wrote `<label for=\"email\">Email</label><input id=\"email\">`. What does the `for`/`id` pairing give you?",
+            "options": [
+              {
+                "id": "a",
+                "text": "Screen readers announce \"Email\" for the field, and clicking the label focuses the input",
+                "correct": true,
+                "feedback": "Yes - that is the accessible name and the bigger click target."
+              },
+              {
+                "id": "b",
+                "text": "It validates that the value is an email address",
+                "feedback": "That is `type=\"email\"`, not the label."
+              },
+              {
+                "id": "c",
+                "text": "It is required for the form to submit",
+                "feedback": "Forms submit fine without labels - they are much less accessible."
+              },
+              {
+                "id": "d",
+                "text": "Nothing; it is only for styling",
+                "feedback": "Labels carry meaning, not style."
+              }
+            ],
+            "explanation": "Every input needs an accessible name. A connected `<label>` is the simplest, most robust way to give it one."
+          }
+        },
+        {
+          "type": "activity",
+          "activity": {
+            "id": "flex-hero",
+            "type": "code-exercise",
+            "language": "css",
+            "capabilities": [
+              "css.flexbox-layout"
+            ],
+            "prompt": "Recreate the layout. Make `.hero` a **vertical** flex container with its children **centred horizontally**, and make `.signup` a **horizontal** flex row with an **8px gap**. The preview updates when you run the tests.",
+            "fixture": "<section class=\"hero\"><h1>Join the waitlist</h1><p>Be first in line.</p><form class=\"signup\"><label for=\"email\">Email</label><input id=\"email\" type=\"email\"><button type=\"submit\">Join</button></form></section>",
+            "starter": ".hero {\n  /* your code */\n}\n\n.signup {\n  /* your code */\n}",
+            "solution": ".hero {\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n}\n\n.signup {\n  display: flex;\n  gap: 8px;\n}",
+            "tests": [
+              {
+                "name": ".hero is a flex container",
+                "code": "assert.equal(getComputedStyle($('.hero')).display, 'flex');"
+              },
+              {
+                "name": ".hero lays out vertically",
+                "code": "assert.equal(getComputedStyle($('.hero')).flexDirection, 'column');"
+              },
+              {
+                "name": ".hero centres its children horizontally",
+                "code": "assert.equal(getComputedStyle($('.hero')).alignItems, 'center');"
+              },
+              {
+                "name": ".signup is a horizontal flex row",
+                "code": "const s = getComputedStyle($('.signup')); assert.equal(s.display, 'flex'); assert.equal(s.flexDirection, 'row');"
+              },
+              {
+                "name": ".signup has an 8px gap",
+                "code": "assert.equal(getComputedStyle($('.signup')).columnGap, '8px');"
+              }
+            ],
+            "hints": [
+              "In a column, the *cross* axis is horizontal - which property controls the cross axis?",
+              "`gap` works on flex containers, not just grid."
+            ]
+          }
+        },
+        {
+          "type": "activity",
+          "activity": {
+            "id": "html-play",
+            "type": "playground",
+            "language": "html",
+            "prompt": "Optional: try swapping `<label>` for a `<span>` and click the text. What changes?",
+            "starter": "<form>\n  <label for=\"email\">Email</label>\n  <input id=\"email\" type=\"email\" placeholder=\"you@example.com\">\n  <button>Join</button>\n</form>"
+          }
+        }
+      ],
+      "next": "$next"
+    },
+    {
+      "id": "js-async",
+      "title": "Promises and async/await in your signup route",
+      "track": "language",
+      "level": "foundational",
+      "estimatedMinutes": 15,
+      "capabilities": [
+        "js.async-await"
+      ],
+      "summary": "What await actually does, and the bug a missing await causes.",
+      "objectives": [
+        "Predict the order async code runs in",
+        "Catch errors from awaited calls",
+        "Explain what goes wrong when an await is missing"
+      ],
+      "sections": [
+        {
+          "type": "markdown",
+          "markdown": "A **Promise** is a value that isn't ready yet. `await` pauses the current `async` function until the promise settles, then either gives you the value or **throws** the error so a surrounding `try/catch` can handle it.\n\nYour signup route does three slow things in order: validate, insert into Postgres, ask Resend to send an email. Each one is awaited."
+        },
+        {
+          "type": "code",
+          "file": "app/api/signup/route.ts",
+          "lines": "20-34",
+          "language": "ts",
+          "code": "try {\n  const row = await db.insert(signups).values({ email }).returning();\n  await sendConfirmation(email, row[0].id);\n  return NextResponse.json({ ok: true }, { status: 201 });\n} catch (err) {\n  console.error('signup failed', err);\n  return NextResponse.json({ error: 'Something went wrong' }, { status: 500 });\n}"
+        },
+        {
+          "type": "visual",
+          "visual": {
+            "kind": "sequence",
+            "title": "What `await` does in this handler",
+            "actors": [
+              "Route handler",
+              "Postgres",
+              "Resend"
+            ],
+            "steps": [
+              {
+                "from": "Route handler",
+                "to": "Postgres",
+                "label": "insert (handler pauses)"
+              },
+              {
+                "from": "Postgres",
+                "to": "Route handler",
+                "label": "row",
+                "reply": true
+              },
+              {
+                "from": "Route handler",
+                "to": "Resend",
+                "label": "send email (handler pauses)"
+              },
+              {
+                "from": "Resend",
+                "to": "Route handler",
+                "label": "{ id } or error",
+                "reply": true
+              },
+              {
+                "from": "Route handler",
+                "to": "Route handler",
+                "label": "return 201 / 500"
+              }
+            ]
+          }
+        },
+        {
+          "type": "activity",
+          "activity": {
+            "id": "event-loop",
+            "type": "predict-output",
+            "language": "javascript",
+            "prompt": "What does this print, line by line?",
+            "code": "console.log('A');\nsetTimeout(() => console.log('B'), 0);\nPromise.resolve().then(() => console.log('C'));\nconsole.log('D');",
+            "answer": "A\nD\nC\nB",
+            "acceptable": [
+              "A D C B",
+              "ADCB",
+              "A, D, C, B"
+            ],
+            "explanation": "Synchronous code runs first (A, D). Then the **microtask** queue (promise callbacks: C), then **macrotasks** like timers (B). `await` continues on the microtask queue too."
+          }
+        },
+        {
+          "type": "activity",
+          "activity": {
+            "id": "missing-await",
+            "type": "multiple-choice",
+            "prompt": "Someone removes the `await` before `sendConfirmation(...)`. Resend then rejects the call (bad API key). What happens?",
+            "options": [
+              {
+                "id": "a",
+                "text": "The user gets a 201, no email is sent, and the catch block never runs",
+                "correct": true,
+                "feedback": "Right: the promise rejects after the function has already returned. At best you get an \"unhandled rejection\" log."
+              },
+              {
+                "id": "b",
+                "text": "The catch block runs and the user gets a 500",
+                "feedback": "Only an *awaited* rejection is thrown inside the try block."
+              },
+              {
+                "id": "c",
+                "text": "TypeScript refuses to compile it",
+                "feedback": "It compiles fine. Only a lint rule like `no-floating-promises` would catch it."
+              },
+              {
+                "id": "d",
+                "text": "The request hangs until the email is sent",
+                "feedback": "Without await nothing waits for it."
+              }
+            ],
+            "explanation": "Missing awaits are one of the most common silent bugs in AI-generated code. Look for calls that return promises with nothing in front of them."
+          }
+        },
+        {
+          "type": "activity",
+          "activity": {
+            "id": "safe-send",
+            "type": "code-exercise",
+            "language": "typescript",
+            "prompt": "Write `safeSend(send)`. It calls the async `send()` function and returns `{ ok: true, id }` on success or `{ ok: false, error: <message> }` if it throws or rejects. It must **never** throw.",
+            "starter": "type SendResult = { ok: true; id: string } | { ok: false; error: string };\n\nasync function safeSend(send: () => Promise<{ id: string }>): Promise<SendResult> {\n  // your code\n}",
+            "solution": "type SendResult = { ok: true; id: string } | { ok: false; error: string };\n\nasync function safeSend(send: () => Promise<{ id: string }>): Promise<SendResult> {\n  try {\n    const { id } = await send();\n    return { ok: true, id };\n  } catch (err) {\n    return { ok: false, error: err instanceof Error ? err.message : String(err) };\n  }\n}",
+            "tests": [
+              {
+                "name": "returns the id on success",
+                "code": "assert.deepEqual(await safeSend(async () => ({ id: 'e_1' })), { ok: true, id: 'e_1' });"
+              },
+              {
+                "name": "catches a thrown error",
+                "code": "assert.deepEqual(await safeSend(async () => { throw new Error('rate limited'); }), { ok: false, error: 'rate limited' });"
+              },
+              {
+                "name": "catches a rejected promise",
+                "code": "const r = await safeSend(() => Promise.reject(new Error('bad key'))); assert.equal(r.ok, false); assert.equal(r.error, 'bad key');"
+              },
+              {
+                "name": "waits for slow sends",
+                "code": "const r = await safeSend(() => new Promise((res) => setTimeout(() => res({ id: 'slow' }), 30))); assert.equal(r.id, 'slow');"
+              }
+            ],
+            "hints": [
+              "`try { const x = await send(); ... } catch (err) { ... }`",
+              "Without `await` inside the try, a rejection escapes the catch."
+            ]
+          }
+        }
+      ],
+      "branches": [
+        {
+          "id": "async-refresh",
+          "when": {
+            "scoreBelow": 0.6
+          },
+          "goto": "js-async-refresher",
+          "kind": "remediate",
+          "label": "Async code tripped you up - a short visual refresher comes next, then you will continue the track."
+        }
+      ],
+      "next": "$next"
+    },
+    {
+      "id": "js-async-refresher",
+      "title": "Refresher: the event loop, visually",
+      "track": "language",
+      "level": "foundational",
+      "optional": true,
+      "estimatedMinutes": 8,
+      "capabilities": [
+        "js.async-await"
+      ],
+      "summary": "A slower second pass at promises using a kitchen analogy.",
+      "sections": [
+        {
+          "type": "markdown",
+          "markdown": "Think of JavaScript as **one cook** in a kitchen.\n\n- **Synchronous code** is the cook working on the current order. Nothing else happens until it is done.\n- **`await` / promise callbacks** are notes stuck to the *front* of the queue: \"when the oven beeps, plate the dish.\" They run as soon as the current order is finished.\n- **Timers** (`setTimeout`) are notes at the *back* of the queue.\n\nThat is why `A, D, C, B`: finish the current order (A, D), handle the urgent notes (C), then the back of the queue (B)."
+        },
+        {
+          "type": "visual",
+          "visual": {
+            "kind": "flow",
+            "title": "One turn of the event loop",
+            "direction": "LR",
+            "nodes": [
+              {
+                "id": "stack",
+                "label": "Run synchronous code",
+                "group": "run"
+              },
+              {
+                "id": "micro",
+                "label": "Drain microtasks (promises, await)",
+                "group": "queue"
+              },
+              {
+                "id": "render",
+                "label": "Browser may render",
+                "group": "run"
+              },
+              {
+                "id": "macro",
+                "label": "Take one macrotask (timer, I/O)",
+                "group": "queue"
+              }
+            ],
+            "edges": [
+              {
+                "source": "stack",
+                "target": "micro"
+              },
+              {
+                "source": "micro",
+                "target": "render"
+              },
+              {
+                "source": "render",
+                "target": "macro"
+              },
+              {
+                "source": "macro",
+                "target": "stack",
+                "label": "repeat"
+              }
+            ]
+          }
+        },
+        {
+          "type": "activity",
+          "activity": {
+            "id": "order-await",
+            "type": "ordering",
+            "prompt": "Put these in the order they happen when the route handler runs `const row = await db.insert(...)`.",
+            "items": [
+              {
+                "id": "call",
+                "text": "`db.insert()` is called and returns a pending Promise"
+              },
+              {
+                "id": "pause",
+                "text": "The handler pauses at `await`; other requests can run"
+              },
+              {
+                "id": "resolve",
+                "text": "Postgres replies and the Promise resolves"
+              },
+              {
+                "id": "resume",
+                "text": "The handler resumes with `row` set to the result"
+              }
+            ],
+            "correctOrder": [
+              "call",
+              "pause",
+              "resolve",
+              "resume"
+            ]
+          }
+        },
+        {
+          "type": "activity",
+          "activity": {
+            "id": "refresher-check",
+            "type": "predict-output",
+            "language": "javascript",
+            "prompt": "One more. What prints?",
+            "code": "async function main() {\n  console.log(1);\n  await null;\n  console.log(3);\n}\nmain();\nconsole.log(2);",
+            "answer": "1\n2\n3",
+            "acceptable": [
+              "1 2 3",
+              "123"
+            ],
+            "explanation": "`main()` runs synchronously until the first `await`, then yields. `2` prints, then the continuation (3) runs as a microtask."
+          }
+        }
+      ],
+      "next": "$return"
+    },
+    {
+      "id": "js-validation",
+      "title": "Validating input and answering with the right status code",
+      "track": "language",
+      "level": "foundational",
+      "estimatedMinutes": 14,
+      "capabilities": [
+        "js.input-validation",
+        "http.methods-status"
+      ],
+      "prerequisites": [
+        "js-async"
+      ],
+      "summary": "Never trust the request body. Return 400, 409 and 201 for the right reasons.",
+      "sections": [
+        {
+          "type": "markdown",
+          "markdown": "Anything that arrives in a request can be **missing, the wrong type, or hostile**. The browser form's `type=\"email\"` is a convenience for honest users. It does nothing to stop `curl`.\n\nSo the route handler validates *again* on the server, then answers with a status code the form can act on:\n\n| Status | Meaning in your app |\n| --- | --- |\n| **201 Created** | New sign-up stored |\n| **400 Bad Request** | Body missing or email malformed |\n| **409 Conflict** | Email already on the list |\n| **429 Too Many Requests** | Rate limit hit |\n| **500 Internal Server Error** | Our bug or a dependency failed |"
+        },
+        {
+          "type": "activity",
+          "activity": {
+            "id": "validate-signup",
+            "type": "code-exercise",
+            "language": "javascript",
+            "capabilities": [
+              "js.input-validation"
+            ],
+            "prompt": "Write `validateSignup(body)`.\n\n- If `body` is not an object, or `body.email` is not a string: return `{ ok: false, status: 400, error: 'email is required' }`\n- Trim and lowercase the email. If it is longer than 254 characters or does not match `/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/`: return `{ ok: false, status: 400, error: 'invalid email' }`\n- Otherwise return `{ ok: true, email }` with the normalised email.",
+            "starter": "function validateSignup(body) {\n  // your code\n}",
+            "solution": "function validateSignup(body) {\n  if (!body || typeof body !== 'object' || typeof body.email !== 'string') {\n    return { ok: false, status: 400, error: 'email is required' };\n  }\n  const email = body.email.trim().toLowerCase();\n  if (email.length > 254 || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) {\n    return { ok: false, status: 400, error: 'invalid email' };\n  }\n  return { ok: true, email };\n}",
+            "tests": [
+              {
+                "name": "accepts and normalises a valid email",
+                "code": "assert.deepEqual(validateSignup({ email: '  Ada@Example.COM ' }), { ok: true, email: 'ada@example.com' });"
+              },
+              {
+                "name": "rejects a missing body",
+                "code": "assert.deepEqual(validateSignup(null), { ok: false, status: 400, error: 'email is required' });"
+              },
+              {
+                "name": "rejects a non-string email",
+                "code": "assert.equal(validateSignup({ email: 42 }).error, 'email is required');"
+              },
+              {
+                "name": "rejects a malformed email",
+                "code": "assert.deepEqual(validateSignup({ email: 'not-an-email' }), { ok: false, status: 400, error: 'invalid email' });"
+              },
+              {
+                "name": "rejects an absurdly long email",
+                "code": "assert.equal(validateSignup({ email: 'a'.repeat(250) + '@x.io' }).ok, false);"
+              }
+            ],
+            "hints": [
+              "Check the type before calling `.trim()` - `(42).trim()` throws."
+            ]
+          }
+        },
+        {
+          "type": "activity",
+          "activity": {
+            "id": "status-dup",
+            "type": "multiple-choice",
+            "capabilities": [
+              "http.methods-status"
+            ],
+            "prompt": "The insert fails because of the `UNIQUE (email)` constraint. Which response is most useful to the form?",
+            "options": [
+              {
+                "id": "a",
+                "text": "409 Conflict with `{ error: \"already on the list\" }`",
+                "correct": true,
+                "feedback": "The client can show a friendly \"you are already signed up\" message."
+              },
+              {
+                "id": "b",
+                "text": "500 Internal Server Error",
+                "feedback": "Nothing broke; the request conflicts with existing data."
+              },
+              {
+                "id": "c",
+                "text": "200 OK with `{ ok: false }`",
+                "feedback": "Hiding errors in a 200 makes every client re-implement error detection."
+              },
+              {
+                "id": "d",
+                "text": "404 Not Found",
+                "feedback": "404 means the resource/route does not exist."
+              }
+            ]
+          }
+        }
+      ],
+      "next": "$next"
+    },
+    {
+      "id": "react-signup-form",
+      "title": "React state: building the sign-up form",
+      "track": "language",
+      "level": "foundational",
+      "estimatedMinutes": 15,
+      "capabilities": [
+        "react.state-and-forms"
+      ],
+      "prerequisites": [
+        "html-css-layout",
+        "js-async"
+      ],
+      "summary": "Controlled inputs, derived UI, and why the form needs \"use client\".",
+      "sections": [
+        {
+          "type": "markdown",
+          "markdown": "React components are functions that return UI **from state**. You don't change the page directly; you change state, and React re-renders.\n\n`SignupForm` keeps two pieces of state: the `email` being typed, and a `status` (`'idle' | 'sending' | 'done' | 'error'`). Everything on screen, including whether the button is disabled, is *derived* from those two values."
+        },
+        {
+          "type": "code",
+          "file": "app/components/SignupForm.tsx",
+          "lines": "1-19",
+          "language": "tsx",
+          "code": "'use client';\nimport { useState } from 'react';\n\nexport default function SignupForm() {\n  const [email, setEmail] = useState('');\n  const [status, setStatus] = useState<'idle' | 'sending' | 'done' | 'error'>('idle');\n  // ...\n}"
+        },
+        {
+          "type": "activity",
+          "activity": {
+            "id": "react-form",
+            "type": "code-exercise",
+            "language": "react",
+            "prompt": "Build `App`, a tiny version of the form:\n\n- An `<input>` bound to an `email` state value (a *controlled* input).\n- A `<button>` labelled **Join** that is **disabled while the email is empty**.\n- Clicking it shows `Thanks, <email>!` (in any element).\n\nHooks like `useState` are already available; imports are optional.",
+            "starter": "function App() {\n  const [email, setEmail] = useState('');\n  const [joined, setJoined] = useState(false);\n\n  return (\n    <div>\n      <input placeholder=\"you@example.com\" />\n      <button>Join</button>\n    </div>\n  );\n}",
+            "solution": "function App() {\n  const [email, setEmail] = useState('');\n  const [joined, setJoined] = useState(false);\n\n  if (joined) return <p>Thanks, {email}!</p>;\n  return (\n    <div>\n      <input value={email} onChange={(e) => setEmail(e.target.value)} placeholder=\"you@example.com\" />\n      <button disabled={!email} onClick={() => setJoined(true)}>Join</button>\n    </div>\n  );\n}",
+            "tests": [
+              {
+                "name": "renders an input and a Join button",
+                "code": "assert($('input'), 'No <input> rendered'); assert.includes($('button')?.textContent, 'Join');"
+              },
+              {
+                "name": "button is disabled while email is empty",
+                "code": "assert.equal($('button').disabled, true);"
+              },
+              {
+                "name": "typing enables the button",
+                "code": "await typeInto('input', 'ada@example.com'); assert.equal($('button').disabled, false);"
+              },
+              {
+                "name": "clicking shows the thank-you message",
+                "code": "await click('button'); assert.includes(textOf(), 'Thanks, ada@example.com!');"
+              }
+            ],
+            "hints": [
+              "A controlled input needs both `value={email}` and an `onChange` that calls `setEmail`.",
+              "`disabled={!email}` - an empty string is falsy."
+            ]
+          }
+        },
+        {
+          "type": "activity",
+          "activity": {
+            "id": "use-client",
+            "type": "multiple-choice",
+            "prompt": "Why does `SignupForm.tsx` start with `'use client'`?",
+            "options": [
+              {
+                "id": "a",
+                "text": "It uses state and event handlers, which only work in the browser",
+                "correct": true
+              },
+              {
+                "id": "b",
+                "text": "So it can read `RESEND_API_KEY`",
+                "feedback": "The opposite: client code must never see secrets."
+              },
+              {
+                "id": "c",
+                "text": "It makes the component render faster on the server",
+                "feedback": "It moves the component (and its imports) into the browser bundle."
+              },
+              {
+                "id": "d",
+                "text": "Every React component needs it",
+                "feedback": "In the App Router, components are Server Components by default."
+              }
+            ]
+          }
+        }
+      ],
+      "next": "$next"
+    },
+    {
+      "id": "nextjs-server-client",
+      "title": "Next.js: what runs where",
+      "track": "language",
+      "level": "intermediate",
+      "estimatedMinutes": 14,
+      "capabilities": [
+        "nextjs.server-vs-client",
+        "nextjs.route-handlers"
+      ],
+      "prerequisites": [
+        "react-signup-form"
+      ],
+      "summary": "Server Components, Client Components and route handlers, and the boundary between them.",
+      "sections": [
+        {
+          "type": "markdown",
+          "markdown": "A Next.js App Router app is really **two programs** that share a folder:\n\n- **Server code**: Server Components (the default), `route.ts` handlers and server actions. It runs in Node on Cloud Run, can read env vars and the database, and **never ships to the browser**.\n- **Client code**: anything under a `'use client'` boundary. It is bundled to JavaScript that runs in every visitor's browser.\n\nThe page that renders your hero is a Server Component. It imports `SignupForm`, which is where the client boundary starts."
+        },
+        {
+          "type": "visual",
+          "visual": {
+            "kind": "flow",
+            "title": "Your app, split by where code runs",
+            "direction": "LR",
+            "nodes": [
+              {
+                "id": "page",
+                "label": "app/page.tsx (Server)",
+                "group": "server"
+              },
+              {
+                "id": "form",
+                "label": "SignupForm.tsx (Client)",
+                "group": "client"
+              },
+              {
+                "id": "route",
+                "label": "app/api/signup/route.ts (Server)",
+                "group": "server"
+              },
+              {
+                "id": "db",
+                "label": "Postgres",
+                "group": "external"
+              },
+              {
+                "id": "resend",
+                "label": "Resend API",
+                "group": "external"
+              }
+            ],
+            "edges": [
+              {
+                "source": "page",
+                "target": "form",
+                "label": "renders"
+              },
+              {
+                "source": "form",
+                "target": "route",
+                "label": "fetch POST"
+              },
+              {
+                "source": "route",
+                "target": "db",
+                "label": "insert"
+              },
+              {
+                "source": "route",
+                "target": "resend",
+                "label": "send"
+              }
+            ],
+            "caption": "Colours are where the code runs. Only the client box is downloaded by browsers."
+          }
+        },
+        {
+          "type": "activity",
+          "activity": {
+            "id": "server-only",
+            "type": "multiple-choice",
+            "multiple": true,
+            "capabilities": [
+              "nextjs.server-vs-client"
+            ],
+            "prompt": "Which of these are safe **only** in server code (Server Components or route handlers)? Select all that apply.",
+            "options": [
+              {
+                "id": "a",
+                "text": "Reading `process.env.RESEND_API_KEY`",
+                "correct": true
+              },
+              {
+                "id": "b",
+                "text": "Querying Postgres directly",
+                "correct": true
+              },
+              {
+                "id": "c",
+                "text": "Using `useState`",
+                "feedback": "Hooks are client-only."
+              },
+              {
+                "id": "d",
+                "text": "Handling an `onClick`",
+                "feedback": "Event handlers run in the browser."
+              }
+            ]
+          }
+        },
+        {
+          "type": "activity",
+          "activity": {
+            "id": "route-order",
+            "type": "ordering",
+            "capabilities": [
+              "nextjs.route-handlers"
+            ],
+            "prompt": "Put the steps of `POST /api/signup` in a sensible order.",
+            "items": [
+              {
+                "id": "parse",
+                "text": "Parse the JSON body (`await req.json()`)"
+              },
+              {
+                "id": "validate",
+                "text": "Validate and normalise the email"
+              },
+              {
+                "id": "insert",
+                "text": "Insert the row (409 if it already exists)"
+              },
+              {
+                "id": "email",
+                "text": "Send the confirmation email"
+              },
+              {
+                "id": "respond",
+                "text": "Return `201` with a JSON body"
+              }
+            ],
+            "correctOrder": [
+              "parse",
+              "validate",
+              "insert",
+              "email",
+              "respond"
+            ],
+            "explanation": "Validate before you touch the database, and only send the email once the row exists."
+          }
+        }
+      ],
+      "next": "$next"
+    },
+    {
+      "id": "python-stats",
+      "title": "Python: the nightly stats job",
+      "track": "language",
+      "level": "foundational",
+      "estimatedMinutes": 15,
+      "capabilities": [
+        "python.scripts-and-data"
+      ],
+      "summary": "Dicts, comprehensions and small functions, via the job that counts sign-ups.",
+      "sections": [
+        {
+          "type": "markdown",
+          "markdown": "`jobs/stats.py` runs every night as a Cloud Run job. It loads yesterday's sign-ups as a list of dicts and reports counts per day and the top referral sources.\n\nTwo Python ideas do most of the work: **dicts** for counting, and **comprehensions** for transforming lists. The code below runs in your browser through Pyodide (real CPython compiled to WebAssembly). The first run downloads it, so allow a few seconds."
+        },
+        {
+          "type": "activity",
+          "activity": {
+            "id": "py-predict",
+            "type": "predict-output",
+            "language": "python",
+            "prompt": "What does this print?",
+            "code": "sources = [\"x\", \"ads\", \"x\", \"newsletter\", \"x\"]\ncounts = {}\nfor s in sources:\n    counts[s] = counts.get(s, 0) + 1\nprint(sorted(counts.items(), key=lambda kv: -kv[1])[0])",
+            "answer": "('x', 3)",
+            "acceptable": [
+              "(\"x\", 3)",
+              "x 3"
+            ],
+            "explanation": "`counts` becomes `{\"x\": 3, \"ads\": 1, \"newsletter\": 1}`; sorting by descending count puts `(\"x\", 3)` first."
+          }
+        },
+        {
+          "type": "activity",
+          "activity": {
+            "id": "py-group",
+            "type": "code-exercise",
+            "language": "python",
+            "prompt": "Implement two functions:\n\n- `group_by_day(signups)`: return a dict mapping `\"YYYY-MM-DD\"` to the number of sign-ups that day. Each sign-up has `created_at` like `\"2026-11-20T08:15:00Z\"`.\n- `top_sources(signups, n)`: return the `n` most common `source` values as a list, most common first (ties: alphabetical).",
+            "starter": "def group_by_day(signups):\n    # your code\n    pass\n\n\ndef top_sources(signups, n):\n    # your code\n    pass",
+            "solution": "from collections import Counter\n\ndef group_by_day(signups):\n    days = {}\n    for s in signups:\n        day = s[\"created_at\"][:10]\n        days[day] = days.get(day, 0) + 1\n    return days\n\n\ndef top_sources(signups, n):\n    counts = Counter(s[\"source\"] for s in signups)\n    return [src for src, _ in sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))[:n]]",
+            "tests": [
+              {
+                "name": "groups by calendar day",
+                "code": "data = [{\"created_at\": \"2026-11-20T08:00:00Z\", \"source\": \"x\"}, {\"created_at\": \"2026-11-20T23:59:00Z\", \"source\": \"ads\"}, {\"created_at\": \"2026-11-21T01:00:00Z\", \"source\": \"x\"}]\nassert group_by_day(data) == {\"2026-11-20\": 2, \"2026-11-21\": 1}, group_by_day(data)"
+              },
+              {
+                "name": "empty input gives an empty dict",
+                "code": "assert group_by_day([]) == {}"
+              },
+              {
+                "name": "top sources, most common first",
+                "code": "data = [{\"created_at\": \"2026-11-20T00:00:00Z\", \"source\": s} for s in [\"x\", \"ads\", \"x\", \"news\", \"ads\", \"x\"]]\nassert top_sources(data, 2) == [\"x\", \"ads\"], top_sources(data, 2)"
+              },
+              {
+                "name": "ties break alphabetically",
+                "code": "data = [{\"created_at\": \"2026-11-20T00:00:00Z\", \"source\": s} for s in [\"b\", \"a\"]]\nassert top_sources(data, 2) == [\"a\", \"b\"], top_sources(data, 2)"
+              }
+            ],
+            "hints": [
+              "`created_at[:10]` slices out the date part.",
+              "`sorted(items, key=lambda kv: (-kv[1], kv[0]))` sorts by count descending, then name."
+            ]
+          }
+        }
+      ],
+      "next": "$next"
+    },
+    {
+      "id": "arch-request-flow",
+      "title": "Architecture: follow one sign-up through the system",
+      "track": "architecture",
+      "level": "foundational",
+      "estimatedMinutes": 15,
+      "capabilities": [
+        "arch.request-lifecycle",
+        "http.methods-status"
+      ],
+      "summary": "A map of every hop between a click and a confirmation email.",
+      "objectives": [
+        "Name every component a sign-up touches",
+        "Decide where to look first when something fails"
+      ],
+      "sections": [
+        {
+          "type": "markdown",
+          "markdown": "Much of architecture is **knowing the hops**. When a user clicks *Join*, the request crosses six boundaries. Each is a place where things can be slow, fail, or be attacked, and each has its own logs."
+        },
+        {
+          "type": "visual",
+          "visual": {
+            "kind": "flow",
+            "title": "Your system",
+            "direction": "LR",
+            "nodes": [
+              {
+                "id": "browser",
+                "label": "Browser (SignupForm)",
+                "group": "client"
+              },
+              {
+                "id": "edge",
+                "label": "Cloud Run HTTPS endpoint",
+                "group": "platform"
+              },
+              {
+                "id": "next",
+                "label": "Next.js server (route.ts)",
+                "group": "server"
+              },
+              {
+                "id": "pg",
+                "label": "Postgres",
+                "group": "data"
+              },
+              {
+                "id": "resend",
+                "label": "Resend API",
+                "group": "external"
+              },
+              {
+                "id": "inbox",
+                "label": "User's inbox",
+                "group": "external"
+              },
+              {
+                "id": "job",
+                "label": "stats.py (Cloud Run job)",
+                "group": "server"
+              }
+            ],
+            "edges": [
+              {
+                "source": "browser",
+                "target": "edge",
+                "label": "POST /api/signup"
+              },
+              {
+                "source": "edge",
+                "target": "next",
+                "label": "forwards to $PORT"
+              },
+              {
+                "source": "next",
+                "target": "pg",
+                "label": "INSERT"
+              },
+              {
+                "source": "next",
+                "target": "resend",
+                "label": "HTTPS + API key"
+              },
+              {
+                "source": "resend",
+                "target": "inbox",
+                "label": "SMTP"
+              },
+              {
+                "source": "job",
+                "target": "pg",
+                "label": "nightly SELECT"
+              }
+            ],
+            "caption": "Drag nodes and scroll to zoom. Every arrow is a network call that can fail."
+          }
+        },
+        {
+          "type": "visual",
+          "visual": {
+            "kind": "sequence",
+            "title": "A successful sign-up, in order",
+            "actors": [
+              "Browser",
+              "Next.js",
+              "Postgres",
+              "Resend"
+            ],
+            "steps": [
+              {
+                "from": "Browser",
+                "to": "Next.js",
+                "label": "POST {email}"
+              },
+              {
+                "from": "Next.js",
+                "to": "Next.js",
+                "label": "validate"
+              },
+              {
+                "from": "Next.js",
+                "to": "Postgres",
+                "label": "INSERT"
+              },
+              {
+                "from": "Postgres",
+                "to": "Next.js",
+                "label": "row id",
+                "reply": true
+              },
+              {
+                "from": "Next.js",
+                "to": "Resend",
+                "label": "emails.send"
+              },
+              {
+                "from": "Resend",
+                "to": "Next.js",
+                "label": "{ id }",
+                "reply": true
+              },
+              {
+                "from": "Next.js",
+                "to": "Browser",
+                "label": "201 Created",
+                "reply": true
+              }
+            ]
+          }
+        },
+        {
+          "type": "activity",
+          "activity": {
+            "id": "hop-order",
+            "type": "ordering",
+            "prompt": "Order the hops for one sign-up, from click to email.",
+            "items": [
+              {
+                "id": "click",
+                "text": "Browser sends `POST /api/signup`"
+              },
+              {
+                "id": "cr",
+                "text": "Cloud Run routes the request to a container instance"
+              },
+              {
+                "id": "handler",
+                "text": "The route handler validates the body"
+              },
+              {
+                "id": "db",
+                "text": "Postgres stores the row"
+              },
+              {
+                "id": "api",
+                "text": "Resend accepts the email"
+              },
+              {
+                "id": "inbox",
+                "text": "The email reaches the inbox"
+              }
+            ],
+            "correctOrder": [
+              "click",
+              "cr",
+              "handler",
+              "db",
+              "api",
+              "inbox"
+            ]
+          }
+        },
+        {
+          "type": "activity",
+          "activity": {
+            "id": "debug-no-email",
+            "type": "free-response",
+            "capabilities": [
+              "arch.request-lifecycle"
+            ],
+            "prompt": "A user says: *\"I am on your waitlist but never got the confirmation email.\"* Using the diagram, describe **where you would look, in what order, and what you would expect to find** at each step.",
+            "rubric": [
+              "Confirms the row exists in Postgres, which proves the request reached the server and the insert succeeded",
+              "Checks the server logs (Cloud Run) around that time for an error from the Resend call",
+              "Checks the Resend dashboard/logs for that address: sent, bounced, or never received",
+              "Considers the inbox side: spam folder or a typo in the address",
+              "Works from the inside out (or outside in) instead of guessing"
+            ],
+            "modelAnswer": "The row exists, so the browser → Cloud Run → handler → Postgres path worked. Next, look in the Cloud Run logs for that request to see whether `sendConfirmation` threw or was never awaited. Then check the Resend dashboard for the address: if Resend shows it delivered, the problem is on the recipient side (spam, typo); if Resend never saw it, the bug is in our call (bad key, unverified domain, missing await)."
+          }
+        }
+      ],
+      "branches": [
+        {
+          "id": "lifecycle-weak",
+          "when": {
+            "scoreBelow": 0.5
+          },
+          "goto": "js-validation",
+          "kind": "remediate",
+          "label": "Status codes and request handling look shaky - revisit the validation lesson, then come back to architecture."
+        }
+      ],
+      "next": "$next"
+    },
+    {
+      "id": "arch-secrets",
+      "title": "Architecture: secrets and configuration",
+      "track": "architecture",
+      "level": "foundational",
+      "estimatedMinutes": 12,
+      "capabilities": [
+        "arch.secrets-and-config"
+      ],
+      "prerequisites": [
+        "arch-request-flow"
+      ],
+      "summary": "Where your API keys live, and the one-word prefix that leaks them.",
+      "sections": [
+        {
+          "type": "markdown",
+          "markdown": "Your app has two secrets: `RESEND_API_KEY` (anyone holding it can send email as you) and `DATABASE_URL` (anyone holding it can read every sign-up).\n\nLocally they are in `.env.local` (git-ignored). In production Cloud Run injects them from **Secret Manager** as environment variables. Next.js adds one sharp edge: any variable starting with `NEXT_PUBLIC_` is **inlined into the browser bundle** at build time."
+        },
+        {
+          "type": "visual",
+          "visual": {
+            "kind": "comparison",
+            "title": "Where configuration can live",
+            "columns": [
+              "Visible to browsers?",
+              "Committed to git?",
+              "Good for"
+            ],
+            "rows": [
+              {
+                "label": "`NEXT_PUBLIC_*` env var",
+                "values": [
+                  "**Yes**",
+                  "No",
+                  "Public values: analytics IDs, site URL"
+                ]
+              },
+              {
+                "label": "Server env var",
+                "values": [
+                  "No",
+                  "No",
+                  "Secrets used by server code"
+                ]
+              },
+              {
+                "label": "Secret Manager → Cloud Run",
+                "values": [
+                  "No",
+                  "No",
+                  "Production secrets, with rotation and audit"
+                ]
+              },
+              {
+                "label": "Hard-coded in source",
+                "values": [
+                  "Maybe",
+                  "**Yes**",
+                  "Never for secrets"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "type": "activity",
+          "activity": {
+            "id": "spot-leak",
+            "type": "multiple-choice",
+            "prompt": "Your AI \"fixed\" an error by making this change. What is the problem?\n\n```ts\n// lib/email.ts\nconst resend = new Resend(process.env.NEXT_PUBLIC_RESEND_API_KEY);\n```",
+            "options": [
+              {
+                "id": "a",
+                "text": "The Resend key is now embedded in JavaScript that every visitor downloads",
+                "correct": true,
+                "feedback": "Exactly. Rotate the key and move the call back to server-only code."
+              },
+              {
+                "id": "b",
+                "text": "Nothing; NEXT_PUBLIC_ only changes when the variable is loaded",
+                "feedback": "It changes *who can see it*: everyone."
+              },
+              {
+                "id": "c",
+                "text": "It will crash on the server",
+                "feedback": "It works everywhere - that is the danger."
+              },
+              {
+                "id": "d",
+                "text": "Resend keys must be passed as headers instead",
+                "feedback": "The SDK handles headers; the problem is exposure."
+              }
+            ],
+            "explanation": "If a secret ever ships to the client, **rotate it**. Removing it from the code is not enough, because old bundles and caches keep it."
+          }
+        },
+        {
+          "type": "activity",
+          "activity": {
+            "id": "secret-plan",
+            "type": "free-response",
+            "prompt": "You discover `DATABASE_URL` was committed to the repo six months ago. List the steps you would take, in order, and say why each matters.",
+            "rubric": [
+              "Rotate the database password or credentials first, because the old one must be treated as compromised",
+              "Update the secret in Secret Manager and redeploy so the app uses the new value",
+              "Remove the value from the code and make sure .env files are git-ignored",
+              "Recognises that deleting the commit does not help (clones, forks and history keep it), or mentions history rewriting only as optional",
+              "Checks database logs for suspicious access during the exposure window"
+            ],
+            "modelAnswer": "1) Rotate the credentials immediately: assume the old ones are compromised. 2) Store the new URL in Secret Manager and redeploy Cloud Run. 3) Remove it from code, add `.env*` to .gitignore, and add a secret-scanning check. 4) Review database access logs for the exposure window. Rewriting git history is optional cleanup; it does not undo the leak."
+          }
+        }
+      ],
+      "next": "$next"
+    },
+    {
+      "id": "arch-email-reliability",
+      "title": "Architecture: retries without double emails",
+      "track": "architecture",
+      "level": "intermediate",
+      "estimatedMinutes": 15,
+      "capabilities": [
+        "arch.idempotency-retries",
+        "resend.transactional-email"
+      ],
+      "prerequisites": [
+        "arch-request-flow"
+      ],
+      "summary": "Networks fail. Retrying safely needs idempotency.",
+      "sections": [
+        {
+          "type": "markdown",
+          "markdown": "Calls to Resend will occasionally fail with a timeout or a `429`. Retrying is the obvious fix, but a retry can **duplicate work**: if the first attempt actually succeeded and only the response was lost, a retry sends a second email.\n\nThe fix is **idempotency**: making an operation safe to repeat. Your app does this twice. A `UNIQUE (email)` constraint makes the insert idempotent, and an `idempotencyKey` of `signup-<id>` tells Resend to ignore repeats of the same send."
+        },
+        {
+          "type": "visual",
+          "visual": {
+            "kind": "sequence",
+            "title": "A lost response, retried safely",
+            "actors": [
+              "Route handler",
+              "Resend"
+            ],
+            "steps": [
+              {
+                "from": "Route handler",
+                "to": "Resend",
+                "label": "send (key=signup-42)"
+              },
+              {
+                "from": "Resend",
+                "to": "Resend",
+                "label": "email queued"
+              },
+              {
+                "from": "Resend",
+                "to": "Route handler",
+                "label": "response lost (timeout)",
+                "reply": true
+              },
+              {
+                "from": "Route handler",
+                "to": "Resend",
+                "label": "retry send (key=signup-42)"
+              },
+              {
+                "from": "Resend",
+                "to": "Route handler",
+                "label": "same id, no second email",
+                "reply": true
+              }
+            ]
+          }
+        },
+        {
+          "type": "activity",
+          "activity": {
+            "id": "with-retry",
+            "type": "code-exercise",
+            "language": "javascript",
+            "capabilities": [
+              "arch.idempotency-retries"
+            ],
+            "prompt": "Write `withRetry(fn, attempts)`: call the async `fn()` up to `attempts` times. Return the first successful result. If every attempt fails, throw the **last** error. Do not retry if the error has `err.retryable === false`; rethrow it at once.",
+            "starter": "async function withRetry(fn, attempts = 3) {\n  // your code\n}",
+            "solution": "async function withRetry(fn, attempts = 3) {\n  let lastErr;\n  for (let i = 0; i < attempts; i++) {\n    try {\n      return await fn();\n    } catch (err) {\n      if (err && err.retryable === false) throw err;\n      lastErr = err;\n    }\n  }\n  throw lastErr;\n}",
+            "tests": [
+              {
+                "name": "returns the first success",
+                "code": "let n = 0; const r = await withRetry(async () => { n++; if (n < 3) throw new Error('flaky'); return 'ok'; }, 3); assert.equal(r, 'ok'); assert.equal(n, 3);"
+              },
+              {
+                "name": "throws the last error after all attempts",
+                "code": "let n = 0; await assert.rejects(() => withRetry(async () => { n++; throw new Error('fail ' + n); }, 2)); assert.equal(n, 2);"
+              },
+              {
+                "name": "does not retry non-retryable errors",
+                "code": "let n = 0; await assert.rejects(() => withRetry(async () => { n++; const e = new Error('invalid key'); e.retryable = false; throw e; }, 5)); assert.equal(n, 1);"
+              },
+              {
+                "name": "the thrown error is the last one",
+                "code": "let n = 0; try { await withRetry(async () => { n++; throw new Error('fail ' + n); }, 3); } catch (e) { assert.equal(e.message, 'fail 3'); return; } assert(false, 'should have thrown');"
+              }
+            ],
+            "hints": [
+              "A `for` loop with `try { return await fn(); } catch (err) { ... }` inside it."
+            ]
+          }
+        },
+        {
+          "type": "activity",
+          "activity": {
+            "id": "retry-why",
+            "type": "multiple-choice",
+            "capabilities": [
+              "arch.idempotency-retries",
+              "resend.transactional-email"
+            ],
+            "prompt": "Why should a `401 Unauthorized` from Resend **not** be retried?",
+            "options": [
+              {
+                "id": "a",
+                "text": "The key is wrong. Retrying cannot fix it and only wastes time and rate limit",
+                "correct": true
+              },
+              {
+                "id": "b",
+                "text": "Retrying 401s would send duplicate emails",
+                "feedback": "A 401 means nothing was sent at all."
+              },
+              {
+                "id": "c",
+                "text": "Resend bans IPs that retry",
+                "feedback": "The real reason is that the error is permanent."
+              }
+            ],
+            "explanation": "Retry **transient** failures (timeouts, 429, 5xx). Fail fast on **permanent** ones (400, 401, 403, 422)."
+          }
+        }
+      ],
+      "next": "$next"
+    },
+    {
+      "id": "arch-cloud-run",
+      "title": "Architecture: containers and Cloud Run",
+      "track": "architecture",
+      "level": "intermediate",
+      "estimatedMinutes": 14,
+      "capabilities": [
+        "arch.containers-cloud-run"
+      ],
+      "prerequisites": [
+        "arch-request-flow"
+      ],
+      "summary": "What actually runs in production, how it scales, and what a cold start is.",
+      "sections": [
+        {
+          "type": "markdown",
+          "markdown": "Your Dockerfile builds an **image**: a frozen file system containing Node, your built Next.js app, and a start command. Cloud Run runs **instances** (containers) from that image:\n\n- It sends HTTPS traffic to the port in the `PORT` environment variable (8080 by default). Your server must listen there.\n- It adds instances when traffic grows and **scales to zero** when idle.\n- The first request after scale-to-zero waits for a new instance to boot: a **cold start**."
+        },
+        {
+          "type": "visual",
+          "visual": {
+            "kind": "layers",
+            "title": "What is inside the running container",
+            "layers": [
+              {
+                "title": "Your code",
+                "items": [
+                  ".next/standalone server.js",
+                  "public/",
+                  "static assets"
+                ],
+                "highlight": true
+              },
+              {
+                "title": "Runtime",
+                "items": [
+                  "Node.js 22",
+                  "node_modules (production only)"
+                ]
+              },
+              {
+                "title": "Base image",
+                "items": [
+                  "Debian slim",
+                  "CA certificates"
+                ]
+              },
+              {
+                "title": "Provided by Cloud Run at start",
+                "items": [
+                  "PORT",
+                  "secrets as env vars",
+                  "service account identity"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "type": "visual",
+          "visual": {
+            "kind": "chart",
+            "title": "Illustrative: instances follow traffic (and drop to zero)",
+            "height": 260,
+            "spec": {
+              "type": "view",
+              "data": [
+                {
+                  "hour": "00",
+                  "value": 2,
+                  "series": "requests / min"
+                },
+                {
+                  "hour": "03",
+                  "value": 0,
+                  "series": "requests / min"
+                },
+                {
+                  "hour": "06",
+                  "value": 5,
+                  "series": "requests / min"
+                },
+                {
+                  "hour": "09",
+                  "value": 40,
+                  "series": "requests / min"
+                },
+                {
+                  "hour": "12",
+                  "value": 65,
+                  "series": "requests / min"
+                },
+                {
+                  "hour": "15",
+                  "value": 50,
+                  "series": "requests / min"
+                },
+                {
+                  "hour": "18",
+                  "value": 30,
+                  "series": "requests / min"
+                },
+                {
+                  "hour": "21",
+                  "value": 10,
+                  "series": "requests / min"
+                },
+                {
+                  "hour": "00",
+                  "value": 1,
+                  "series": "instances x10"
+                },
+                {
+                  "hour": "03",
+                  "value": 0,
+                  "series": "instances x10"
+                },
+                {
+                  "hour": "06",
+                  "value": 10,
+                  "series": "instances x10"
+                },
+                {
+                  "hour": "09",
+                  "value": 30,
+                  "series": "instances x10"
+                },
+                {
+                  "hour": "12",
+                  "value": 40,
+                  "series": "instances x10"
+                },
+                {
+                  "hour": "15",
+                  "value": 30,
+                  "series": "instances x10"
+                },
+                {
+                  "hour": "18",
+                  "value": 20,
+                  "series": "instances x10"
+                },
+                {
+                  "hour": "21",
+                  "value": 10,
+                  "series": "instances x10"
+                }
+              ],
+              "children": [
+                {
+                  "type": "line",
+                  "encode": {
+                    "x": "hour",
+                    "y": "value",
+                    "color": "series"
+                  }
+                },
+                {
+                  "type": "point",
+                  "encode": {
+                    "x": "hour",
+                    "y": "value",
+                    "color": "series"
+                  }
+                }
+              ]
+            },
+            "caption": "Made-up numbers to show the shape. Your real graphs are in the Cloud Run console under **Metrics**."
+          }
+        },
+        {
+          "type": "activity",
+          "activity": {
+            "id": "port-bug",
+            "type": "multiple-choice",
+            "prompt": "A deploy fails with *\"The user-provided container failed to start and listen on the port defined by the PORT=8080 environment variable.\"* What is the most likely cause?",
+            "options": [
+              {
+                "id": "a",
+                "text": "The server listens on a hard-coded port (e.g. 3000) or only on localhost instead of `0.0.0.0:$PORT`",
+                "correct": true
+              },
+              {
+                "id": "b",
+                "text": "The Resend key is missing",
+                "feedback": "That would fail at send time, not at startup."
+              },
+              {
+                "id": "c",
+                "text": "Cloud Run does not support Node",
+                "feedback": "It runs any container."
+              }
+            ]
+          }
+        },
+        {
+          "type": "activity",
+          "activity": {
+            "id": "deploy-order",
+            "type": "ordering",
+            "prompt": "Order what happens when GitHub Actions runs your deploy workflow.",
+            "items": [
+              {
+                "id": "build",
+                "text": "Build the image from the Dockerfile"
+              },
+              {
+                "id": "push",
+                "text": "Push the image to Artifact Registry"
+              },
+              {
+                "id": "deploy",
+                "text": "`gcloud run deploy` creates a new revision"
+              },
+              {
+                "id": "health",
+                "text": "Cloud Run starts an instance and checks it listens on $PORT"
+              },
+              {
+                "id": "traffic",
+                "text": "Traffic shifts to the new revision"
+              }
+            ],
+            "correctOrder": [
+              "build",
+              "push",
+              "deploy",
+              "health",
+              "traffic"
+            ]
+          }
+        }
+      ],
+      "branches": [
+        {
+          "id": "scaling-deep",
+          "when": {
+            "scoreAtLeast": 0.85
+          },
+          "goto": "arch-stateless-scaling",
+          "kind": "deepen",
+          "label": "Nice work. One deeper lesson unlocked: why your app has to be stateless to scale."
+        }
+      ],
+      "next": "$next"
+    },
+    {
+      "id": "arch-stateless-scaling",
+      "title": "Deep dive: stateless services and scaling",
+      "track": "architecture",
+      "level": "advanced",
+      "optional": true,
+      "estimatedMinutes": 12,
+      "capabilities": [
+        "arch.stateless-scaling"
+      ],
+      "prerequisites": [
+        "arch-cloud-run"
+      ],
+      "summary": "Why an in-memory rate limiter breaks the moment Cloud Run adds a second instance.",
+      "sections": [
+        {
+          "type": "markdown",
+          "markdown": "When Cloud Run runs **three instances**, each has its own memory. A request may land on any of them, and the next request from the same user may land on a different one.\n\nSo anything kept in a JavaScript variable (a `Map` of rate-limit counters, a cache of sessions, an uploaded file on local disk) is **only on one instance**, and vanishes when that instance is stopped. Shared state must live somewhere shared: your Postgres database, Redis, or object storage."
+        },
+        {
+          "type": "visual",
+          "visual": {
+            "kind": "flow",
+            "title": "Three instances, one database",
+            "direction": "LR",
+            "nodes": [
+              {
+                "id": "lb",
+                "label": "Cloud Run router",
+                "group": "platform"
+              },
+              {
+                "id": "i1",
+                "label": "Instance A (own memory)",
+                "group": "instance"
+              },
+              {
+                "id": "i2",
+                "label": "Instance B (own memory)",
+                "group": "instance"
+              },
+              {
+                "id": "i3",
+                "label": "Instance C (own memory)",
+                "group": "instance"
+              },
+              {
+                "id": "pg",
+                "label": "Postgres (shared)",
+                "group": "data"
+              }
+            ],
+            "edges": [
+              {
+                "source": "lb",
+                "target": "i1"
+              },
+              {
+                "source": "lb",
+                "target": "i2"
+              },
+              {
+                "source": "lb",
+                "target": "i3"
+              },
+              {
+                "source": "i1",
+                "target": "pg"
+              },
+              {
+                "source": "i2",
+                "target": "pg"
+              },
+              {
+                "source": "i3",
+                "target": "pg"
+              }
+            ]
+          }
+        },
+        {
+          "type": "activity",
+          "activity": {
+            "id": "map-limiter",
+            "type": "multiple-choice",
+            "prompt": "Your AI added `const hits = new Map()` to limit each IP to 5 sign-ups per hour. With 4 instances running, roughly how many sign-ups can one IP make per hour?",
+            "options": [
+              {
+                "id": "a",
+                "text": "Up to about 20, and the count resets whenever an instance restarts",
+                "correct": true
+              },
+              {
+                "id": "b",
+                "text": "Exactly 5",
+                "feedback": "Each instance has its own Map."
+              },
+              {
+                "id": "c",
+                "text": "Zero - Maps are not allowed on Cloud Run",
+                "feedback": "They work, but each instance has its own."
+              }
+            ]
+          }
+        },
+        {
+          "type": "activity",
+          "activity": {
+            "id": "stateless-explain",
+            "type": "free-response",
+            "prompt": "In your own words: what does it mean for a web service to be **stateless**, and why does Cloud Run require it?",
+            "rubric": [
+              "No request depends on memory or local disk left behind by a previous request",
+              "Shared state lives in an external store such as a database or cache",
+              "Instances can be added, removed or restarted at any time (scaling, scale to zero, deploys)",
+              "Gives a concrete consequence, such as rate limits or sessions breaking across instances"
+            ],
+            "modelAnswer": "Stateless means each request can be handled by any instance using only the request itself plus shared stores like Postgres. Cloud Run freely starts, stops and replaces instances, so anything kept in memory (counters, sessions, files) is per-instance and temporary. An in-memory rate limiter, for example, would allow N times the limit with N instances."
+          }
+        }
+      ],
+      "next": "$return"
+    }
+  ]
+}
