@@ -88,6 +88,10 @@ tests/                   npm test
 ## Development
 
 ```bash
+npm install                                      # pinned browser libraries + axe-core, for offline tests
 npm test                                         # adaptive engine, validator, server
+npm run test:e2e                                 # real-browser UI tests (needs Playwright + Chromium)
 node scripts/validate.js --all --run-exercises   # validate every workspace project
 ```
+
+The browser suite (`tests/e2e/`) runs Chromium against a temporary copy of the workspace. It covers every page in light and dark mode at desktop and phone sizes, the full adaptive loop, all exercise runtimes (JavaScript, TypeScript, React, HTML/CSS, Python), the AI queue and the "app changed" flow. Every check takes a screenshot (`tests/e2e/screenshots/`) and audits it for console errors, `undefined`/`null` leaking into text, horizontal overflow, overlapping or clipped graph cards, cut-off diagrams, unnamed controls, and axe-core WCAG 2.1 AA violations. Install Playwright with `npm i -D playwright && npx playwright install chromium` if you don't have it.

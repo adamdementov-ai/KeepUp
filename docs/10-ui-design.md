@@ -26,3 +26,11 @@ Type: Inter for text, Space Grotesk for headings (system fonts as a fallback whe
 ## States every screen must handle
 
 Empty workspace · project without a course · loading · error · stale app (banner) · queued AI request · offline (CDN libraries missing: visuals fall back to text) · light and dark · phone width (navigation collapses, rails stack, wide diagrams scroll inside their box).
+
+## Diagrams in lessons
+
+`flow` visuals use a built-in layered layout rather than an auto-fitted graph library. Cards stay full size, edge labels are spread so they never overlap, and the diagram switches from left-to-right to top-to-bottom (shrinking its cards if needed) when the space is too narrow. Nothing is ever hidden behind a sideways scroll.
+
+## Quality control
+
+`npm run test:e2e` drives every screen in a real browser and audits each screenshot (see the README). Issues it has caught so far, all fixed: a crash on first load; WCAG contrast failures in both themes; clipped card titles; a diagram half hidden behind a scroll; overlapping edge labels; a one-time "app changed" banner; the learner being sent back to lesson 1 after a refresher; "Up next" disagreeing with the result card; finished lessons showing blank activities; and keyboard focus lost when reordering.
