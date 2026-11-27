@@ -215,6 +215,8 @@ export function completeLesson(progress, course, lesson, trackId) {
 
   // Only a matched branch pins the next lesson; otherwise the track sequence decides.
   tstate.pending = branch && target ? target : null;
+  // Where the result card pointed, so the dashboard's "Up next" agrees with it.
+  tstate.resume = !branch && target && !isDone(progress, target) ? target : null;
   progress.path.push({ lessonId: lesson.id, trackId, score, at: ls.completedAt, branch: branch?.id || null, next: target });
   return { score, passed, passScore, branch, nextLessonId: target, reason };
 }
@@ -240,6 +242,9 @@ export function recommend(progress, course, trackId) {
 
   if (tstate.pending && lessonById(course, tstate.pending)) {
     return { lessonId: tstate.pending, kind: 'branch', reason: 'Chosen by your last lesson result.', reviews };
+  }
+  if (tstate.resume && lessonById(course, tstate.resume) && !isDone(progress, tstate.resume)) {
+    return { lessonId: tstate.resume, kind: 'sequence', reason: 'Continuing from your last lesson.', reviews };
   }
   const nextId = seq.find((id) => !isDone(progress, id));
   if (nextId) {

@@ -60,9 +60,10 @@ An exponential moving average: recent evidence counts most, and a single lucky a
 For the active track, in priority order:
 
 1. the `pending` branch target, if any
-2. the first sequence lesson that is not completed or skipped (with a note if its prerequisites are unfinished)
-3. if the whole track is done, the most urgent due review
-4. otherwise "Track complete"
+2. the lesson the last result card pointed to (`resume`), if it is still unfinished, so the dashboard and the result card always agree
+3. the first sequence lesson that is not completed or skipped (with a note if its prerequisites are unfinished)
+4. if the whole track is done, the most urgent due review
+5. otherwise "Track complete"
 
 **Due for review** lists capabilities whose `due` date has passed, weakest first, each linked to a lesson in the track that covers it.
 

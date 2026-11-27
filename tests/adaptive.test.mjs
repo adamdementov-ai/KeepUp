@@ -128,3 +128,15 @@ test('$return resumes after the lesson that branched, even if earlier lessons ar
   answer(p, 'r1', [1]);
   assert.equal(A.completeLesson(p, c2, A.lessonById(c2, 'r1'), 'language').nextLessonId, 'l2', 'not back to the unfinished l0');
 });
+
+test('recommend agrees with where the last result card pointed', () => {
+  const p = A.emptyProgress();
+  const c2 = structuredClone(course);
+  c2.tracks[0].sequence = ['l0', 'l1', 'l2'];
+  c2.lessons.push({ id: 'l0', track: 'language', capabilities: ['c.zero'], sections: [mc('q1')] });
+  answer(p, 'l1', [0, 0]);
+  A.completeLesson(p, c2, A.lessonById(c2, 'l1'), 'language');
+  answer(p, 'r1', [1]);
+  const r = A.completeLesson(p, c2, A.lessonById(c2, 'r1'), 'language');
+  assert.equal(A.recommend(p, c2, 'language').lessonId, r.nextLessonId);
+});
