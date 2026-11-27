@@ -125,8 +125,10 @@ export function renderSkillTree({ slug, inventory, course, progress, techFilter 
     return d;
   };
   caps.forEach((c) => depth(c.id));
+  // Number lessons the way the dashboard does: by position in the learner's active track.
+  const seq = course ? A.trackSequence(course, progress.activeTrack || 'mixed') : [];
   const firstLesson = (capId) => {
-    const i = (course?.lessons || []).findIndex((l) => !l.optional && (l.capabilities || []).includes(capId));
+    const i = seq.findIndex((id) => (A.lessonById(course, id)?.capabilities || []).includes(capId));
     return i === -1 ? null : i + 1;
   };
   const techName = (id) => inventory.technologies?.find((t) => t.id === id)?.name || id;

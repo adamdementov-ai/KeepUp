@@ -176,6 +176,7 @@ async function audit(page, name, opts = {}) {
       const lr = l.getBoundingClientRect();
       for (const b of fnodes) if (lr.left < b.r.right && b.r.left < lr.right && lr.top < b.r.bottom && b.r.top < lr.bottom) out.labelOverlaps.push(`"${l.textContent}" over ${b.id}`);
     }
+    out.cutOff = [...document.querySelectorAll('.flow-scroll')].filter((el) => el.scrollWidth > el.clientWidth + 1).map((el) => el.getAttribute('aria-label'));
     out.emptyButtons = [...document.querySelectorAll('button, a[href]')].filter((el) => el.offsetParent !== null && !(el.innerText || '').trim() && !el.getAttribute('aria-label')).map((el) => el.outerHTML.slice(0, 80));
     out.brokenHash = [...document.querySelectorAll('a[href^="#"]')].filter((a) => /undefined|null/.test(a.getAttribute('href'))).map((a) => a.getAttribute('href'));
     return out;
@@ -186,6 +187,7 @@ async function audit(page, name, opts = {}) {
   if (r.overlaps.length) problems.push(`overlapping graph cards: ${r.overlaps.join('; ')}`);
   if (r.labelOverlaps.length) problems.push(`edge labels over cards: ${r.labelOverlaps.join('; ')}`);
   if (r.clipped.length) problems.push(`clipped card titles: ${r.clipped.join('; ')}`);
+  if (r.cutOff.length) problems.push(`diagram wider than its box (content hidden): ${r.cutOff.join('; ')}`);
   if (r.emptyButtons.length) problems.push(`controls without a name: ${r.emptyButtons.join(' | ')}`);
   if (r.brokenHash.length) problems.push(`broken links: ${r.brokenHash.join(', ')}`);
   if (opts.axe !== false) {

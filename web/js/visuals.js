@@ -28,7 +28,7 @@ export function renderVisual(spec) {
   try {
     switch (spec?.kind) {
       case 'flow':
-        body.append(renderFlow(spec));
+        body.append(responsiveFlow(spec));
         break;
       case 'concept-map':
         renderGraph(body, spec);
@@ -107,11 +107,37 @@ export function layoutFlow(spec) {
 }
 const avg = (xs, d) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : d);
 
-function renderFlow(spec) {
+/**
+ * Use the author's direction when it fits the available width; otherwise flip LR <-> TB so
+ * the whole diagram stays visible instead of hiding half of it behind a sideways scroll.
+ */
+function responsiveFlow(spec) {
+  const holder = h('div', { class: 'flow-holder' });
+  let lastWidth = -1;
+  const draw = () => {
+    const avail = holder.clientWidth || 800;
+    if (Math.abs(avail - lastWidth) < 8) return;
+    lastWidth = avail;
+    const preferred = spec.direction || 'LR';
+    const vertical = preferred === 'TB' || preferred === 'BT';
+    let out = renderFlow({ ...spec, direction: preferred });
+    if (!vertical && out.naturalWidth > avail) out = renderFlow({ ...spec, direction: 'TB' });
+    if (out.naturalWidth > avail) out = renderFlow({ ...spec, direction: 'TB' }, avail);
+    holder.replaceChildren(out);
+  };
+  if (typeof ResizeObserver === 'function') new ResizeObserver(draw).observe(holder);
+  requestAnimationFrame(draw);
+  return holder;
+}
+
+function renderFlow(spec, fitWidth) {
   const { nodes, edges, ranks } = layoutFlow(spec);
   const vertical = spec.direction === 'TB' || spec.direction === 'BT';
-  const W = 168, H = 56, RANKGAP = vertical ? 72 : 144, GAP = 28, PAD = 16;
   const maxPer = Math.max(1, ...ranks.map((c) => (c ? c.length : 0)));
+  const GAP = fitWidth ? 16 : 28, PAD = fitWidth ? 4 : 16;
+  // Narrow screens: shrink cards so a top-to-bottom diagram fits instead of scrolling.
+  const W = fitWidth && vertical ? Math.max(112, Math.min(168, Math.floor((fitWidth - PAD * 2 - (maxPer - 1) * GAP) / maxPer))) : 168;
+  const H = W < 150 ? 64 : 56, RANKGAP = vertical ? 72 : 144;
   const groups = [...new Set(nodes.map((n) => n.group))];
   const cross = maxPer * (vertical ? W : H) + (maxPer - 1) * GAP;
   const pos = new Map();
@@ -169,7 +195,9 @@ function renderFlow(spec) {
   }
   for (const l of labels) graph.append(l);
   const legend = groups.length > 1 && groups.some((g) => g !== 'default') ? h('div', { class: 'flow-legend', 'aria-hidden': 'true' }, groups.map((g, i) => h('span', {}, h('i', { class: `g${i % FLOW_GROUPS}` }), g))) : null;
-  return h('div', {}, h('div', { class: 'flow-scroll', tabindex: '0', role: 'region', 'aria-label': `${spec.title || 'Diagram'} (scrollable)` }, graph), legend);
+  const el = h('div', {}, h('div', { class: 'flow-scroll', tabindex: '0', role: 'region', 'aria-label': `${spec.title || 'Diagram'} (scrollable)` }, graph), legend);
+  el.naturalWidth = width;
+  return el;
 }
 
 function flowDescription(spec, nodes, edges) {

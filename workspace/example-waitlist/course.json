@@ -980,7 +980,7 @@
                 "label": "nightly SELECT"
               }
             ],
-            "caption": "Drag nodes and scroll to zoom. Every arrow is a network call that can fail."
+            "caption": "Every arrow is a network call that can fail, and each one has its own logs."
           }
         },
         {
