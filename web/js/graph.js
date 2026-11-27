@@ -344,7 +344,7 @@ export function renderLearningPath({ slug, inventory, course, progress, trackId 
       },
       st.cls === 'next' ? h('span', { class: 'n-flag next' }, 'Up next') : null,
       h('b', {}, `${idx >= 0 ? `${idx + 1}. ` : ''}${lesson.title}`),
-      h('span', { class: 'n-sub' }, st.cls === 'next' ? `${lesson.estimatedMinutes || 10} min · ${lesson.track}` : st.label)
+      h('span', { class: 'n-sub' }, st.cls === 'next' ? `${lesson.estimatedMinutes || 10} min · ${lesson.track === 'architecture' ? 'Architecture' : 'Language'}` : st.label)
     );
     n.el = el;
     graph.append(el);

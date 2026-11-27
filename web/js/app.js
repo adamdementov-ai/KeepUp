@@ -538,6 +538,7 @@ function treeView(slug, d) {
   const techs = [...new Set(caps.map((c) => c.technology))];
   const techName = (id) => inventory.technologies?.find((t) => t.id === id)?.name || id;
   const holder = h('div', { class: 'graph-scroll', tabindex: '0', role: 'region', 'aria-label': 'Skill tree (scrollable)' });
+  const treeHint = h('p', { class: 'graph-hint', hidden: true }, 'Scroll sideways to see every step.');
   const draw = () => swap(holder, renderSkillTree({ slug, inventory, course, progress, techFilter: st.techFilter }));
   const filterBar = h(
     'div',
@@ -569,9 +570,21 @@ function treeView(slug, d) {
       h('div', { class: 'graph-toolbar' }, h('div', { class: 'legend', role: 'list', 'aria-label': 'Legend' }, legendItem('strong', 'Strong'), legendItem('developing', 'Developing or review due'), legendItem('weak', 'Weak'), legendItem('unseen', 'Not yet'))),
       h('div', { class: 'graph-toolbar' }, h('span', { class: 'eyebrow' }, 'Highlight'), filterBar),
       holder,
+      treeHint,
       h('p', { class: 'graph-hint' }, 'Hover or focus a skill to trace what it depends on and what it unlocks. Select it to see where your app uses it.')
     )
   );
+  scrollAids(holder, treeHint);
+}
+
+/** Show a hint when a graph scrolls sideways, and bring the learner's current card into view. */
+function scrollAids(holder, hint, focusSelector) {
+  requestAnimationFrame(() => {
+    const scrollable = holder.scrollWidth > holder.clientWidth + 2;
+    hint.hidden = !scrollable;
+    const el = focusSelector && holder.querySelector(focusSelector);
+    if (scrollable && el) holder.scrollLeft = Math.max(0, el.offsetLeft - holder.clientWidth / 2 + el.offsetWidth / 2);
+  });
 }
 
 function legendItem(cls, label) {
@@ -591,6 +604,8 @@ function pathView(slug, d) {
     tracks.map((t) => h('button', { type: 'button', 'aria-pressed': String(t.id === trackId), onclick: () => ((progress.activeTrack = t.id), save(slug), pathView(slug, d)) }, t.title))
   );
   const inTrack = new Set(A.trackSequence(course, trackId));
+  const pathHolder = h('div', { class: 'graph-scroll', tabindex: '0', role: 'region', 'aria-label': 'Learning path (scrollable)' }, renderLearningPath({ slug, inventory, course, progress, trackId }));
+  const pathHint = h('p', { class: 'graph-hint', hidden: true }, 'Scroll sideways to see the whole track. It starts at your next lesson.');
   const branches = course.lessons.filter((l) => inTrack.has(l.id)).flatMap((l) => (l.branches || []).map((b) => ({ l, b })));
   swap(
     app,
@@ -600,7 +615,8 @@ function pathView(slug, d) {
       { class: 'wrap' },
       h('div', { class: 'graph-toolbar' }, h('span', { class: 'eyebrow' }, 'Track'), tabs),
       h('div', { class: 'graph-toolbar' }, h('div', { class: 'legend', role: 'list', 'aria-label': 'Legend' }, legendItem('strong', 'Completed'), legendItem('developing', 'Completed below the pass mark'), legendItem('next', 'Up next'), legendItem('unseen', 'Not started'))),
-      h('div', { class: 'graph-scroll', tabindex: '0', role: 'region', 'aria-label': 'Learning path (scrollable)' }, renderLearningPath({ slug, inventory, course, progress, trackId })),
+      pathHolder,
+      pathHint,
       branches.length
         ? h(
             'section',
@@ -618,6 +634,7 @@ function pathView(slug, d) {
         : null
     )
   );
+  scrollAids(pathHolder, pathHint, '.node.next');
 }
 
 // ---- views: reviews --------------------------------------------------------------------------

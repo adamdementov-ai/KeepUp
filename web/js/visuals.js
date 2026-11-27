@@ -137,7 +137,7 @@ function renderFlow(spec, fitWidth) {
   const GAP = fitWidth ? 16 : 28, PAD = fitWidth ? 4 : 16;
   // Narrow screens: shrink cards so a top-to-bottom diagram fits instead of scrolling.
   const W = fitWidth && vertical ? Math.max(112, Math.min(168, Math.floor((fitWidth - PAD * 2 - (maxPer - 1) * GAP) / maxPer))) : 168;
-  const H = W < 150 ? 64 : 56, RANKGAP = vertical ? 72 : 144;
+  const H = W < 150 ? 64 : 56, RANKGAP = vertical ? 96 : 144;
   const groups = [...new Set(nodes.map((n) => n.group))];
   const cross = maxPer * (vertical ? W : H) + (maxPer - 1) * GAP;
   const pos = new Map();
@@ -162,6 +162,7 @@ function renderFlow(spec, fitWidth) {
   svg.innerHTML = `<defs><marker id="${mid}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--edge)"/></marker></defs>`;
   graph.append(svg);
   const labels = [];
+  const placed = [];
   for (const e of edges) {
     const a = pos.get(e.from), b = pos.get(e.to);
     let d, lx, ly;
@@ -187,8 +188,20 @@ function renderFlow(spec, fitWidth) {
     p.setAttribute('class', 'flow-edge');
     p.setAttribute('marker-end', `url(#${mid})`);
     svg.append(p);
-    if (e.label) labels.push(h('span', { class: 'flow-label', style: { left: `${lx}px`, top: `${ly}px` } }, e.label));
+    if (e.label) placed.push({ text: e.label, x: lx, y: ly, w: Math.min(136, e.label.length * 7 + 10) });
   }
+  // Nudge labels apart when two would overlap (labels are centred on x).
+  placed.sort((p, q) => p.y - q.y || p.x - q.x);
+  for (let i = 0; i < placed.length; i++) {
+    for (let j = 0; j < i; j++) {
+      const p = placed[i], q = placed[j];
+      if (Math.abs(p.x - q.x) < (p.w + q.w) / 2 + 6 && Math.abs(p.y - q.y) < 18) {
+        p.y = q.y + 18;
+        j = -1; // re-check against everything placed so far
+      }
+    }
+  }
+  for (const l of placed) labels.push(h('span', { class: 'flow-label', style: { left: `${l.x}px`, top: `${l.y}px` } }, l.text));
   for (const n of nodes) {
     const p = pos.get(n.id);
     graph.append(h('div', { class: `flow-node g${groups.indexOf(n.group) % FLOW_GROUPS}`, style: { left: `${p.x}px`, top: `${p.y}px`, width: `${W}px`, height: `${H}px` }, title: n.label, 'data-node': n.id }, h('span', {}, n.label)));

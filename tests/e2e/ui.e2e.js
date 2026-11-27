@@ -223,6 +223,12 @@ test('learning path: spine, branch targets, labels and the up-next marker', asyn
   assert.equal(await page.getAttribute('[data-lesson="js-async-refresher"]', 'data-state'), 'next');
   assert.equal(await page.getAttribute('[data-lesson="html-css-layout"]', 'data-state'), 'done');
   assert.equal(await page.getAttribute('[data-lesson="js-async"]', 'data-state'), 'partial');
+  const nextVisible = await page.evaluate(() => {
+    const box = document.querySelector('.graph-scroll').getBoundingClientRect();
+    const n = document.querySelector('.graph .node.next').getBoundingClientRect();
+    return n.left >= box.left && n.right <= box.right;
+  });
+  assert.ok(nextVisible, 'the up-next card is scrolled into view');
   const labels = await page.locator('.graph .edge-label').allInnerTexts();
   assert.ok(labels.some((l) => /score below 60%/.test(l)), labels.join('|'));
   assert.ok(labels.some((l) => /score 85%\+/.test(l)), labels.join('|'));
@@ -341,7 +347,7 @@ test('full adaptive loop: fail, get the refresher, return to the track', async (
         const texts = (await ord.locator('.order-list li > span').allInnerTexts()).map((t) => t.trim());
         const idx = texts.indexOf(text);
         if (idx <= target) break;
-        await ord.locator('.order-list li').nth(idx).locator('button[aria-label="Move up"]').click();
+        await ord.locator('.order-list li').nth(idx).locator('button[data-dir="up"]').click();
       }
     }
     await ord.locator('button', { hasText: 'Check order' }).click();
@@ -363,6 +369,27 @@ test('full adaptive loop: fail, get the refresher, return to the track', async (
     assert.equal(await page.getAttribute('[data-lesson="js-async-refresher"]', 'data-state'), 'done');
     assert.equal(await page.getAttribute('[data-lesson="arch-request-flow"]', 'data-state'), 'next');
     ok(await H.audit(page, 'flow-5-path-after'));
+
+    // revisiting a finished lesson shows the earlier answers, not blank activities
+    await page.goto(srv.url + `#/p/${SLUG}/l/js-async-refresher`);
+    await page.waitForSelector('#act-order-await');
+    assert.equal(await page.locator('#act-order-await .order-list li.correct').count(), 4);
+    assert.match(await page.locator('#act-order-await').innerText(), /Your earlier answer/);
+    assert.equal(await page.inputValue('#act-refresher-check .answer'), '1 2 3');
+    await page.goto(srv.url + `#/p/${SLUG}/l/js-async`);
+    await page.waitForSelector('#act-missing-await');
+    assert.equal(await page.locator('#act-missing-await input:checked').count(), 1);
+    assert.equal(await page.locator('#act-missing-await .option.incorrect').count(), 1);
+    await shot('6-revisit-earlier-answers');
+
+    // keyboard: moving an item keeps focus on that item's button
+    await page.goto(srv.url + `#/p/${SLUG}/l/arch-request-flow`);
+    await page.waitForSelector('#act-hop-order');
+    const second = page.locator('#act-hop-order .order-list li').nth(1);
+    const itemId = await second.getAttribute('data-item');
+    await second.locator('button[data-dir="up"]').focus();
+    await page.keyboard.press('Enter');
+    assert.equal(await page.evaluate(() => document.activeElement.closest('li')?.dataset.item), itemId, 'focus follows the moved item');
 
     // progress persisted on disk
     const saved = JSON.parse(fs.readFileSync(path.join(fresh, SLUG, 'progress.json'), 'utf8'));

@@ -172,6 +172,12 @@ async function audit(page, name, opts = {}) {
         const a = fnodes[i].r, b = fnodes[j].r;
         if (a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1) out.overlaps.push(`flow ${fnodes[i].id} × ${fnodes[j].id}`);
       }
+    const fl = [...document.querySelectorAll('.flow-label, .graph .edge-label')].map((l) => ({ t: l.textContent, r: l.getBoundingClientRect() }));
+    for (let i = 0; i < fl.length; i++)
+      for (let j = i + 1; j < fl.length; j++) {
+        const a = fl[i].r, b = fl[j].r;
+        if (a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom) out.labelOverlaps.push(`"${fl[i].t}" over "${fl[j].t}"`);
+      }
     for (const l of document.querySelectorAll('.flow-label')) {
       const lr = l.getBoundingClientRect();
       for (const b of fnodes) if (lr.left < b.r.right && b.r.left < lr.right && lr.top < b.r.bottom && b.r.top < lr.bottom) out.labelOverlaps.push(`"${l.textContent}" over ${b.id}`);

@@ -296,7 +296,7 @@ const RENDERERS = {
     const result = h('div');
     const submit = h('button', { class: 'btn primary', type: 'button' }, 'Check answer');
     let recorded = Boolean(ctx.saved);
-    submit.addEventListener('click', () => {
+    const evaluate = (restore) => {
       const chosen = optionEls.filter((x) => x.input.checked);
       if (!chosen.length) return toast('Pick an answer first.');
       const correctCount = a.options.filter((o) => o.correct).length;
@@ -312,7 +312,7 @@ const RENDERERS = {
         feedbackBox(score === 1 ? 'good' : score > 0 ? 'warn' : 'bad', [
           h('strong', {}, score === 1 ? 'Correct.' : score > 0 ? 'Partly right.' : 'Not quite.'),
           a.explanation ? h('div', { class: 'prose', html: md(a.explanation) }) : null,
-          recorded ? h('div', { class: 'small muted' }, 'Practice attempt - your first answer is the one that counts.') : null,
+          restore ? h('div', { class: 'small muted' }, 'Your earlier answer. Try again for practice; it will not change your score.') : recorded ? h('div', { class: 'small muted' }, 'Practice attempt: your first answer is the one that counts.') : null,
         ])
       );
       if (!recorded) {
@@ -320,8 +320,13 @@ const RENDERERS = {
         ctx.onResult({ score, response: chosen.map((x) => x.o.id) });
       }
       submit.textContent = 'Check again';
-    });
+    };
+    submit.addEventListener('click', () => evaluate(false));
     put(wrap, h('div', { class: 'row' }, submit), result);
+    if (Array.isArray(ctx.saved?.response)) {
+      for (const x of optionEls) x.input.checked = ctx.saved.response.includes(x.o.id);
+      if (optionEls.some((x) => x.input.checked)) evaluate(true);
+    }
     return wrap;
   },
 
@@ -334,7 +339,7 @@ const RENDERERS = {
     const runOut = h('div');
     const submit = h('button', { class: 'btn primary', type: 'button' }, 'Check');
     let recorded = Boolean(ctx.saved);
-    submit.addEventListener('click', () => {
+    const evaluate = (restore) => {
       const guess = normalize(input.value, a.caseSensitive);
       if (!guess) return toast('Write your prediction first.');
       const accepted = [a.answer, ...(a.acceptable || [])].map((x) => normalize(x, a.caseSensitive));
@@ -344,6 +349,7 @@ const RENDERERS = {
           h('strong', {}, score ? 'Correct.' : 'Not quite. Expected:'),
           score ? null : h('pre', {}, a.answer),
           a.explanation ? h('div', { class: 'prose', html: md(a.explanation) }) : null,
+          restore ? h('div', { class: 'small muted' }, 'Your earlier answer. Try again for practice; it will not change your score.') : recorded ? h('div', { class: 'small muted' }, 'Practice attempt: your first answer is the one that counts.') : null,
         ])
       );
       if (!recorded) {
@@ -351,7 +357,8 @@ const RENDERERS = {
         ctx.onResult({ score, response: input.value });
       }
       if (a.language && !runBtn.isConnected) put(wrap, h('div', { class: 'row' }, runBtn), runOut);
-    });
+    };
+    submit.addEventListener('click', () => evaluate(false));
     const runBtn = h('button', { class: 'btn', type: 'button' }, 'Run it and see');
     runBtn.addEventListener('click', async () => {
       runBtn.disabled = true;
@@ -362,6 +369,10 @@ const RENDERERS = {
     });
     if (a.language === 'python') preloadPython();
     put(wrap, input, h('div', { class: 'row', style: { marginTop: '10px' } }, submit), result);
+    if (typeof ctx.saved?.response === 'string' && ctx.saved.response.trim()) {
+      input.value = ctx.saved.response;
+      evaluate(true);
+    }
     return wrap;
   },
 
@@ -370,44 +381,57 @@ const RENDERERS = {
     let order = seededShuffle(a.items, a.id);
     if (order.every((it, i) => it.id === a.correctOrder[i])) order = [...order.slice(1), order[0]];
     const list = h('ol', { class: 'order-list' });
-    const draw = (marks) => {
-      swap(list, 
+    const draw = (marks, focus) => {
+      swap(
+        list,
         ...order.map((it, i) => {
-          const up = h('button', { type: 'button', 'aria-label': 'Move up', disabled: i === 0 }, '↑');
-          const down = h('button', { type: 'button', 'aria-label': 'Move down', disabled: i === order.length - 1 }, '↓');
+          const up = h('button', { type: 'button', 'aria-label': `Move up: ${it.text.replace(/[`*_]/g, '')}`, 'data-dir': 'up', disabled: i === 0 }, '↑');
+          const down = h('button', { type: 'button', 'aria-label': `Move down: ${it.text.replace(/[`*_]/g, '')}`, 'data-dir': 'down', disabled: i === order.length - 1 }, '↓');
           up.addEventListener('click', () => {
             [order[i - 1], order[i]] = [order[i], order[i - 1]];
-            draw();
+            draw(null, { id: it.id, dir: i - 1 === 0 ? 'down' : 'up' });
           });
           down.addEventListener('click', () => {
             [order[i + 1], order[i]] = [order[i], order[i + 1]];
-            draw();
+            draw(null, { id: it.id, dir: i + 1 === order.length - 1 ? 'up' : 'down' });
           });
-          return h('li', { class: marks ? (marks[i] ? 'correct' : 'incorrect') : '' }, h('span', { html: md(it.text) }), up, down);
+          return h('li', { class: marks ? (marks[i] ? 'correct' : 'incorrect') : '', 'data-item': it.id }, h('span', { html: md(it.text) }), up, down);
         })
       );
+      // Keep keyboard focus on the item that moved (redrawing would otherwise drop it).
+      if (focus) list.querySelector(`li[data-item="${focus.id}"] button[data-dir="${focus.dir}"]`)?.focus();
     };
     draw();
     const result = h('div');
     let recorded = Boolean(ctx.saved);
     const check = h('button', { class: 'btn primary', type: 'button' }, 'Check order');
-    check.addEventListener('click', () => {
+    const evaluate = (restore) => {
       const marks = order.map((it, i) => it.id === a.correctOrder[i]);
       const score = marks.filter(Boolean).length / marks.length;
       draw(marks);
       const byId = Object.fromEntries(a.items.map((i) => [i.id, i.text]));
-      swap(result, 
+      swap(
+        result,
         feedbackBox(score === 1 ? 'good' : 'warn', [
           h('strong', {}, score === 1 ? 'Correct order.' : `${Math.round(score * 100)}% in the right position.`),
           score < 1 ? h('ol', {}, a.correctOrder.map((id) => h('li', { html: md(byId[id]) }))) : null,
           a.explanation ? h('div', { class: 'prose', html: md(a.explanation) }) : null,
+          restore ? h('div', { class: 'small muted' }, 'Your earlier answer. Try again for practice; it will not change your score.') : recorded ? h('div', { class: 'small muted' }, 'Practice attempt: your first answer is the one that counts.') : null,
         ])
       );
       if (!recorded) {
         recorded = true;
         ctx.onResult({ score, response: order.map((x) => x.id) });
       }
-    });
+    };
+    check.addEventListener('click', () => evaluate(false));
+    if (Array.isArray(ctx.saved?.response) && ctx.saved.response.length === a.items.length) {
+      const byId = new Map(a.items.map((it) => [it.id, it]));
+      if (ctx.saved.response.every((id) => byId.has(id))) {
+        order = ctx.saved.response.map((id) => byId.get(id));
+        evaluate(true);
+      }
+    }
     put(wrap, list, h('div', { class: 'row' }, check), result);
     return wrap;
   },
@@ -416,6 +440,7 @@ const RENDERERS = {
     const wrap = h('div');
     const ta = h('textarea', { class: 'answer', placeholder: 'Answer in your own words. Imagine explaining it to a teammate.' });
     ta.value = typeof ctx.saved?.response === 'string' ? ctx.saved.response : '';
+    const earlier = ctx.saved && typeof ctx.saved.feedback === 'string' ? ctx.saved : null;
     const result = h('div');
     const aiBtn = h('button', { class: 'btn primary', type: 'button' }, 'Get AI feedback');
     const selfBtn = h('button', { class: 'btn', type: 'button' }, 'Self-assess instead');
@@ -485,6 +510,7 @@ const RENDERERS = {
     });
 
     put(wrap, ta, h('div', { class: 'row', style: { marginTop: '10px' } }, aiBtn, selfBtn), result);
+    if (earlier) swap(result, feedbackBox('', [h('strong', {}, `Earlier result: ${Math.round(earlier.score * 100)}%${earlier.feedback === 'self-assessed' ? ' (self-assessed)' : ''}`), earlier.feedback !== 'self-assessed' ? h('div', { class: 'prose', html: md(earlier.feedback) }) : null]));
     return wrap;
   },
 
