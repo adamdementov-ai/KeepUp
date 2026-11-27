@@ -6,7 +6,7 @@ All visuals accept `title`, `caption` (Markdown) and `height` (px, optional).
 
 | kind | Renderer | Best for |
 | --- | --- | --- |
-| `flow` | AntV G6, dagre layout | request paths, data flow, pipelines, the system map |
+| `flow` | built-in layered layout | request paths, data flow, pipelines, the system map |
 | `concept-map` | AntV G6, radial/force layout | how ideas relate (no strict direction) |
 | `sequence` | built-in SVG | call order between actors, retries, auth handshakes |
 | `layers` | built-in HTML | tiers, what's inside a container, the client/server split |
@@ -14,7 +14,7 @@ All visuals accept `title`, `caption` (Markdown) and `height` (px, optional).
 | `chart` | AntV G2 v5 | numbers: latency, cost, scaling, bundle size |
 | `svg` | sanitised inline SVG | anything else (use sparingly) |
 
-Built-in renderers work offline. G6 and G2 load from a CDN and fall back to a text listing if they are unavailable.
+Built-in renderers (`flow`, `sequence`, `layers`, `comparison`, `svg`) work offline and follow the light/dark theme. `concept-map` (G6) and `chart` (G2) load from a CDN and fall back to a text listing if it is unreachable.
 
 ## flow
 
@@ -35,7 +35,8 @@ Built-in renderers work offline. G6 and G2 load from a CDN and fall back to a te
 - `direction`: `LR` (default), `RL`, `TB` or `BT`. Use `LR` for request paths and `TB` for hierarchies or pipelines.
 - `group` sets the colour. Use a consistent vocabulary within a course: `client`, `server`, `data`, `external`, `platform`, `instance`.
 - Keep to 3-12 nodes. Labels should name **the learner's real files and services**.
-- Learners can drag nodes, pan and zoom.
+- Cards are laid out in columns by dependency order, so keep the graph mostly acyclic; a back edge is drawn as a loop under the cards. Wide diagrams scroll sideways.
+- Edge labels sit on the arrow and are cut off past about 18 characters: keep them short (`POST /api/signup`, `INSERT`).
 
 ## concept-map
 

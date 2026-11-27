@@ -116,3 +116,15 @@ test('mastery conditions in branches', () => {
   const r = A.completeLesson(p, c2, A.lessonById(c2, 'l2'), 'language');
   assert.equal(r.nextLessonId, 'r1'); // c.one never assessed -> mastery 0
 });
+
+test('$return resumes after the lesson that branched, even if earlier lessons are unfinished', () => {
+  const p = A.emptyProgress();
+  answer(p, 'l1', [0, 0]); // learner jumped straight to l1's remediation path...
+  const c2 = structuredClone(course);
+  c2.tracks[0].sequence = ['l0', 'l1', 'l2'];
+  c2.lessons.push({ id: 'l0', track: 'language', capabilities: ['c.zero'], sections: [mc('q1')] });
+  const r = A.completeLesson(p, c2, A.lessonById(c2, 'l1'), 'language');
+  assert.equal(r.nextLessonId, 'r1');
+  answer(p, 'r1', [1]);
+  assert.equal(A.completeLesson(p, c2, A.lessonById(c2, 'r1'), 'language').nextLessonId, 'l2', 'not back to the unfinished l0');
+});

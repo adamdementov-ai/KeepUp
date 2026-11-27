@@ -142,7 +142,7 @@ async function load(slug) {
   const b = await api.project(slug);
   const progress = A.normalizeProgress(b.progress);
   const changed = A.applyChangeSets(progress, b.inventory);
-  const entry = { ...b, progress, changedNow: changed };
+  const entry = { ...b, progress };
   if (!progress.activeTrack) progress.activeTrack = b.course?.tracks?.[0]?.id || 'mixed';
   cache.set(slug, entry);
   if (changed.length) save(slug);
@@ -163,10 +163,10 @@ function uiState(slug) {
 }
 
 // ---- router ---------------------------------------------------------------------------
+let routeSeq = 0;
 window.addEventListener('hashchange', () => route({ scrollTop: true }));
 route();
 
-let routeSeq = 0;
 async function route({ scrollTop = false } = {}) {
   const seq = ++routeSeq;
   closeMenu();
@@ -241,9 +241,10 @@ function projectBanners(d) {
   const out = [];
   const { status, inventory } = d;
   if (status && !['fresh', 'example'].includes(status.state)) out.push(h('div', { class: 'banner warn', role: 'status' }, icon.alert(), h('div', {}, h('strong', {}, 'Heads up: '), status.message)));
-  if (d.changedNow?.length) {
-    out.push(h('div', { class: 'banner info', role: 'status' }, h('div', {}, h('strong', {}, 'Your app changed. '), `${d.changedNow.length} skill${d.changedNow.length === 1 ? ' was' : 's were'} affected and ${d.changedNow.length === 1 ? 'is' : 'are'} now due for review.`)));
-    d.changedNow = [];
+  // Stays up while skills that changed in the app are still waiting for review (not just once).
+  const changed = Object.entries(d.progress.capabilities).filter(([, c]) => c.changedInApp && c.due && Date.parse(c.due) <= Date.now());
+  if (changed.length) {
+    out.push(h('div', { class: 'banner info', role: 'status' }, h('div', {}, h('strong', {}, 'Your app changed. '), `${changed.length} skill${changed.length === 1 ? ' you had practised was' : 's you had practised were'} affected and ${changed.length === 1 ? 'is' : 'are'} due for review. `, h('a', { href: `#/p/${d.slug}/reviews` }, 'Review now'))));
   }
   const last = inventory?.history?.[inventory.history.length - 1];
   if (last?.summary && inventory.history.length > 1) out.push(h('div', { class: 'banner info' }, h('div', {}, h('strong', {}, `Latest recheck (${(last.scannedAt || '').slice(0, 10)}): `), last.summary)));
@@ -499,7 +500,7 @@ function lessonRow(slug, d, l, n, nextId) {
   const ls = progress.lessons[l.id];
   const state = lessonState(progress, d.course, l.id, nextId);
   const skills = (l.capabilities || []).length;
-  const numCls = state.cls === 'done' || state.cls === 'partial' ? 'done' : state.cls === 'next' ? 'next' : state.cls === 'skipped' ? 'skipped' : '';
+  const numCls = state.cls === 'done' || state.cls === 'partial' ? state.cls : state.cls === 'next' ? 'next' : state.cls === 'skipped' ? 'skipped' : '';
   let action;
   if (ls?.status === 'completed') action = h('span', { class: `l-status${state.cls === 'partial' ? ' partial' : ''}` }, icon.circleCheck(), state.label);
   else if (ls?.status === 'skipped') action = h('span', { class: 'l-status skipped' }, 'Skipped · ', h('a', { href: `#/p/${slug}/l/${l.id}` }, 'open'));
@@ -508,7 +509,7 @@ function lessonRow(slug, d, l, n, nextId) {
   return h(
     'article',
     { class: `lesson-row${l.id === nextId ? ' is-next' : ''}`, 'data-lesson': l.id },
-    h('span', { class: `l-num ${numCls}`, 'aria-hidden': 'true' }, numCls === 'done' ? icon.check() : String(n)),
+    h('span', { class: `l-num ${numCls}`, 'aria-hidden': 'true' }, numCls === 'done' || numCls === 'partial' ? icon.check() : String(n)),
     h(
       'div',
       { class: 'l-body' },
@@ -607,10 +608,10 @@ function pathView(slug, d) {
             h('h3', { id: 'branch-h' }, 'How this track adapts'),
             h(
               'ul',
-              { class: 'rail-list' },
+              { class: 'adapt-list' },
               branches.map(({ l, b }) => {
                 const target = b.goto.startsWith('$') ? null : A.lessonById(course, b.goto);
-                return h('li', { class: 'small', style: { lineHeight: 1.6 } }, h('span', { class: `pill ${b.kind === 'remediate' ? 'bad' : b.kind === 'deepen' ? 'arch' : 'lang'}`, style: { marginRight: '8px' } }, b.kind || 'branch'), `After “${l.title}”, if ${describeWhen(b.when, inventory)}: `, target ? h('a', { href: `#/p/${slug}/l/${target.id}` }, target.title) : b.goto);
+                return h('li', {}, h('span', { class: `pill ${b.kind === 'remediate' ? 'bad' : b.kind === 'deepen' ? 'arch' : 'lang'}` }, b.kind || 'branch'), `After “${l.title}”, if ${describeWhen(b.when, inventory)}: `, target ? h('a', { href: `#/p/${slug}/l/${target.id}` }, target.title) : b.goto);
               })
             )
           )

@@ -3,7 +3,7 @@
  * Spec reference for authors (and the coding AI): docs/05-visuals.md
  *
  * Kinds:
- *   flow         directed graph (AntV G6, dagre layout)     - request flows, data flow, deploy pipelines
+ *   flow         layered directed graph (built-in, offline) - request flows, data flow, deploy pipelines
  *   concept-map  undirected/radial graph (AntV G6)           - how concepts relate
  *   sequence     sequence diagram (built-in SVG)             - who calls whom, in order
  *   layers       stacked layers (built-in HTML)              - architecture tiers
@@ -28,6 +28,8 @@ export function renderVisual(spec) {
   try {
     switch (spec?.kind) {
       case 'flow':
+        body.append(renderFlow(spec));
+        break;
       case 'concept-map':
         renderGraph(body, spec);
         break;
@@ -57,7 +59,125 @@ export function renderVisual(spec) {
   return wrap;
 }
 
-// ---- AntV G6 graphs --------------------------------------------------------
+// ---- flow: built-in layered layout -----------------------------------------------
+// Full-size cards in rank columns (LR) or rows (TB), joined by SVG arrows with labels.
+// Deterministic, readable at any zoom, follows the theme, and needs no CDN library.
+
+const FLOW_GROUPS = 7;
+
+export function layoutFlow(spec) {
+  const nodes = (spec.nodes || []).map((n) => ({ id: String(n.id), label: n.label || String(n.id), group: n.group || 'default' }));
+  const byId = new Map(nodes.map((n) => [n.id, n]));
+  const edges = (spec.edges || []).filter((e) => byId.has(String(e.source)) && byId.has(String(e.target))).map((e) => ({ from: String(e.source), to: String(e.target), label: e.label || '' }));
+  const out = new Map(nodes.map((n) => [n.id, []]));
+  const indeg = new Map(nodes.map((n) => [n.id, 0]));
+  for (const e of edges) out.get(e.from).push(e.to), indeg.set(e.to, indeg.get(e.to) + 1);
+  // Longest-path ranks over a DAG (edges that close a cycle are treated as back edges).
+  const rank = new Map();
+  const order = [];
+  const deg = new Map(indeg);
+  const queue = nodes.filter((n) => deg.get(n.id) === 0).map((n) => n.id);
+  while (queue.length) {
+    const id = queue.shift();
+    order.push(id);
+    for (const t of out.get(id)) {
+      deg.set(t, deg.get(t) - 1);
+      if (deg.get(t) === 0) queue.push(t);
+    }
+  }
+  for (const n of nodes) if (!order.includes(n.id)) order.push(n.id); // cycle members
+  for (const id of order) rank.set(id, rank.get(id) ?? 0);
+  for (const id of order) for (const t of out.get(id)) if (order.indexOf(t) > order.indexOf(id)) rank.set(t, Math.max(rank.get(t) ?? 0, rank.get(id) + 1));
+  // Pull pure sources right, next to the first thing they feed (e.g. a cron job beside the server it queries).
+  for (const id of order) {
+    if (indeg.get(id) === 0 && out.get(id).length) rank.set(id, Math.max(rank.get(id), Math.min(...out.get(id).map((t) => rank.get(t))) - 1));
+  }
+  const ranks = [];
+  for (const n of nodes) (ranks[rank.get(n.id)] ||= []).push(n);
+  // Order within a rank by the average position of predecessors (reduces crossings).
+  const posIn = new Map();
+  ranks.forEach((col, r) => {
+    if (r > 0) {
+      const pred = (id) => edges.filter((e) => e.to === id && posIn.has(e.from)).map((e) => posIn.get(e.from));
+      col.sort((a, b) => avg(pred(a.id), Infinity) - avg(pred(b.id), Infinity));
+    }
+    col.forEach((n, i) => posIn.set(n.id, i));
+  });
+  return { nodes, edges, ranks, rank };
+}
+const avg = (xs, d) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : d);
+
+function renderFlow(spec) {
+  const { nodes, edges, ranks } = layoutFlow(spec);
+  const vertical = spec.direction === 'TB' || spec.direction === 'BT';
+  const W = 168, H = 56, RANKGAP = vertical ? 72 : 144, GAP = 28, PAD = 16;
+  const maxPer = Math.max(1, ...ranks.map((c) => (c ? c.length : 0)));
+  const groups = [...new Set(nodes.map((n) => n.group))];
+  const cross = maxPer * (vertical ? W : H) + (maxPer - 1) * GAP;
+  const pos = new Map();
+  ranks.forEach((col, r) => {
+    if (!col) return;
+    const span = col.length * (vertical ? W : H) + (col.length - 1) * GAP;
+    const start = PAD + (cross - span) / 2;
+    col.forEach((n, i) => {
+      const a = PAD + r * ((vertical ? H : W) + RANKGAP);
+      const b = start + i * ((vertical ? W : H) + GAP);
+      pos.set(n.id, vertical ? { x: b, y: a } : { x: a, y: b });
+    });
+  });
+  const nRanks = ranks.length;
+  const width = vertical ? cross + PAD * 2 : PAD * 2 + nRanks * W + (nRanks - 1) * RANKGAP;
+  const height = vertical ? PAD * 2 + nRanks * H + (nRanks - 1) * RANKGAP : cross + PAD * 2;
+
+  const graph = h('div', { class: 'flow', style: { width: `${width}px`, height: `${height}px` }, role: 'img', 'aria-label': flowDescription(spec, nodes, edges) });
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  for (const [k, v] of Object.entries({ class: 'flow-edges', width, height, viewBox: `0 0 ${width} ${height}`, 'aria-hidden': 'true' })) svg.setAttribute(k, v);
+  const mid = `flow-arrow-${Math.random().toString(36).slice(2, 8)}`;
+  svg.innerHTML = `<defs><marker id="${mid}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--edge)"/></marker></defs>`;
+  graph.append(svg);
+  const labels = [];
+  for (const e of edges) {
+    const a = pos.get(e.from), b = pos.get(e.to);
+    let d, lx, ly;
+    if (vertical) {
+      const x1 = a.x + W / 2, y1 = a.y + H, x2 = b.x + W / 2, y2 = b.y - 2;
+      const dy = Math.max(24, (y2 - y1) / 2);
+      d = `M ${x1} ${y1} C ${x1} ${y1 + dy}, ${x2} ${y2 - dy}, ${x2} ${y2}`;
+      lx = (x1 + x2) / 2 + 8; ly = (y1 + y2) / 2 - 8;
+    } else if (b.x > a.x) {
+      const x1 = a.x + W, y1 = a.y + H / 2, x2 = b.x - 2, y2 = b.y + H / 2;
+      const dx = Math.max(30, (x2 - x1) / 2);
+      d = `M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}`;
+      lx = (x1 + x2) / 2; ly = (y1 + y2) / 2 - 18;
+    } else {
+      // back edge: loop under the cards
+      const x1 = a.x + W / 2, y1 = a.y + H, x2 = b.x + W / 2, y2 = b.y + H + 2;
+      const low = Math.max(y1, y2) + 34;
+      d = `M ${x1} ${y1} C ${x1} ${low}, ${x2} ${low}, ${x2} ${y2}`;
+      lx = (x1 + x2) / 2; ly = low - 6;
+    }
+    const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    p.setAttribute('d', d);
+    p.setAttribute('class', 'flow-edge');
+    p.setAttribute('marker-end', `url(#${mid})`);
+    svg.append(p);
+    if (e.label) labels.push(h('span', { class: 'flow-label', style: { left: `${lx}px`, top: `${ly}px` } }, e.label));
+  }
+  for (const n of nodes) {
+    const p = pos.get(n.id);
+    graph.append(h('div', { class: `flow-node g${groups.indexOf(n.group) % FLOW_GROUPS}`, style: { left: `${p.x}px`, top: `${p.y}px`, width: `${W}px`, height: `${H}px` }, title: n.label, 'data-node': n.id }, h('span', {}, n.label)));
+  }
+  for (const l of labels) graph.append(l);
+  const legend = groups.length > 1 && groups.some((g) => g !== 'default') ? h('div', { class: 'flow-legend', 'aria-hidden': 'true' }, groups.map((g, i) => h('span', {}, h('i', { class: `g${i % FLOW_GROUPS}` }), g))) : null;
+  return h('div', {}, h('div', { class: 'flow-scroll', tabindex: '0', role: 'region', 'aria-label': `${spec.title || 'Diagram'} (scrollable)` }, graph), legend);
+}
+
+function flowDescription(spec, nodes, edges) {
+  const name = new Map(nodes.map((n) => [n.id, n.label]));
+  return `${spec.title || 'Diagram'}: ${edges.map((e) => `${name.get(e.from)} to ${name.get(e.to)}${e.label ? ` (${e.label})` : ''}`).join('; ')}.`;
+}
+
+// ---- AntV G6 graphs (concept maps) -------------------------------------------
 
 function whenLib(name, cb, el, fallback) {
   let tries = 0;

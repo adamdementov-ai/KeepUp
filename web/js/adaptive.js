@@ -198,7 +198,11 @@ export function completeLesson(progress, course, lesson, trackId) {
     target = seq.find((id) => !isDone(progress, id)) || null;
   } else if (target) {
     // Remember where to come back to after a detour that is not part of the spine.
-    if (!seq.includes(target)) tstate.returnTo = seq.find((id) => !isDone(progress, id) && id !== target) || null;
+    // Resume after the lesson that branched, not at the first gap anywhere in the track.
+    if (!seq.includes(target)) {
+      const after = seq.slice(seq.indexOf(lesson.id) + 1);
+      tstate.returnTo = after.find((id) => !isDone(progress, id) && id !== target) || seq.find((id) => !isDone(progress, id) && id !== target) || null;
+    }
     // Jumping forward along the spine skips the lessons in between.
     const from = seq.indexOf(lesson.id);
     const to = seq.indexOf(target);

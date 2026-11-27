@@ -51,7 +51,7 @@ An exponential moving average: recent evidence counts most, and a single lucky a
    - `$next`: the first lesson in the current track's sequence that is not completed or skipped.
    - `$return`: the `returnTo` lesson remembered when the learner left the spine.
    - `$end`: no next lesson.
-   - Going to a lesson outside the sequence stores `returnTo` = the next unfinished spine lesson.
+   - Going to a lesson outside the sequence stores `returnTo` = the next unfinished spine lesson **after the one that branched** (or, if there is none, the first unfinished one).
    - A `skip` branch marks the spine lessons between the current lesson and the target as `skipped`.
    - A matched branch sets `tracks[track].pending`, so the dashboard's "Up next" shows the branch target with the reason "Chosen by your last lesson result".
 

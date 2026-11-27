@@ -131,7 +131,7 @@ export function renderSkillTree({ slug, inventory, course, progress, techFilter 
   };
   const techName = (id) => inventory.technologies?.find((t) => t.id === id)?.name || id;
 
-  const W = 224, H = 78, COLGAP = 76, ROWGAP = 16, PADX = 24, LANE_TOP = 40, LANE_BOTTOM = 20, LANEGAP = 20, LEFT = 20;
+  const W = 232, H = 100, COLGAP = 64, ROWGAP = 16, PADX = 20, LANE_TOP = 40, LANE_BOTTOM = 20, LANEGAP = 16, LEFT = 12, HEADER = 30;
   const maxDepth = Math.max(0, ...caps.map((c) => depthMemo.get(c.id)));
   const lanes = [
     { id: 'language', title: 'Languages & platforms' },
@@ -139,7 +139,7 @@ export function renderSkillTree({ slug, inventory, course, progress, techFilter 
   ].map((l) => ({ ...l, caps: caps.filter((c) => c.track === l.id) })).filter((l) => l.caps.length);
 
   const nodes = [];
-  let y = 20;
+  let y = HEADER;
   const laneEls = [];
   for (const lane of lanes) {
     const cols = Array.from({ length: maxDepth + 1 }, () => []);
@@ -163,7 +163,7 @@ export function renderSkillTree({ slug, inventory, course, progress, techFilter 
     put(graph, h('div', { class: `lane-label ${lane.id}`, style: { left: `${LEFT + PADX}px`, top: `${top + 12}px` } }, lane.title));
   }
   for (let d = 0; d <= maxDepth && laneEls.length; d++) {
-    put(graph, h('div', { class: 'col-label', style: { left: `${LEFT + PADX + d * (W + COLGAP) + W - 120}px`, top: `${laneEls[0].top + 12}px`, width: '120px', textAlign: 'right' } }, d === 0 ? 'Start here' : `Step ${d + 1}`));
+    put(graph, h('div', { class: 'col-label', style: { left: `${LEFT + PADX + d * (W + COLGAP)}px`, top: '8px', width: `${W}px` } }, d === 0 ? 'Start here' : `Then, step ${d + 1}`));
   }
 
   const svg = svgEl('svg', { class: 'edges', width, height, viewBox: `0 0 ${width} ${height}`, 'aria-hidden': 'true' });
@@ -199,7 +199,8 @@ export function renderSkillTree({ slug, inventory, course, progress, techFilter 
       },
       n.cap.status === 'new' || n.cap.status === 'changed' ? h('span', { class: 'n-flag' }, n.cap.status) : null,
       h('b', {}, n.cap.title),
-      h('span', { class: 'n-sub' }, `${techName(n.cap.technology)} · ${sub}`)
+      h('span', { class: 'n-sub' }, techName(n.cap.technology)),
+      h('span', { class: `n-state ${st.cls}` }, sub)
     );
     n.el = el;
     graph.append(el);
@@ -244,7 +245,7 @@ export function lessonState(progress, course, lessonId, nextId) {
 export function renderLearningPath({ slug, inventory, course, progress, trackId }) {
   const seq = A.trackSequence(course, trackId);
   const next = A.recommend(progress, course, trackId).lessonId;
-  const W = 196, H = 84, GAP = 64, LEFT = 28, ROW1 = 96, ROWGAP = 150;
+  const W = 208, H = 100, GAP = 60, LEFT = 28, ROW1 = 96, ROWGAP = 150;
   const ROW2 = ROW1 + H + ROWGAP;
   const nodes = seq.map((id, i) => ({ id, row: 0, col: i, x: LEFT + i * (W + GAP), y: ROW1 }));
   const at = new Map(nodes.map((n) => [n.id, n]));

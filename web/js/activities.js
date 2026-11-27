@@ -67,9 +67,9 @@ function editor(value, { language, minLines = 10 } = {}) {
   ta.value = value || '';
   let released = false;
   const paint = () => {
-    const n = Math.max(minLines, ta.value.split('\n').length);
+    const n = ta.value.split('\n').length;
     gutter.textContent = Array.from({ length: n }, (_, i) => i + 1).join('\n');
-    ta.rows = n;
+    ta.rows = Math.max(minLines, n);
   };
   ta.addEventListener('input', paint);
   ta.addEventListener('scroll', () => (gutter.scrollTop = ta.scrollTop));

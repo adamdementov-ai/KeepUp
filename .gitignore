@@ -10,3 +10,6 @@ workspace/*/queue/
 workspace/*
 !workspace/example-waitlist/
 !workspace/README.md
+
+# Browser test output
+tests/e2e/screenshots/
