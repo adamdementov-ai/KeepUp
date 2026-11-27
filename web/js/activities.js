@@ -21,13 +21,23 @@ const KIND_LABEL = {
 
 export function renderActivity(activity, ctx) {
   const renderer = RENDERERS[activity.type];
-  const box = h('div', { class: 'activity', id: `act-${activity.id}` });
-  put(box, 
+  const box = h('div', { class: 'activity', id: `act-${activity.id}`, 'data-type': activity.type });
+  const mark = (score) => {
+    box.classList.toggle('passed', score >= 0.7);
+    box.classList.toggle('failed', score < 0.7);
+  };
+  if (activity.type === 'code-exercise') {
+    box.className = 'exercise-wrap';
+    put(box, codeExercise(activity, ctx));
+    return box;
+  }
+  put(
+    box,
     h(
       'div',
       { class: 'activity-head' },
-      h('span', { class: 'activity-kind' }, KIND_LABEL[activity.type] || activity.type),
-      ctx.saved ? h('span', { class: `pill ${ctx.saved.score >= 0.7 ? 'good' : 'warn'}` }, `Last score ${Math.round(ctx.saved.score * 100)}%`) : null
+      h('span', { class: 'eyebrow' }, KIND_LABEL[activity.type] || activity.type),
+      ctx.saved && activity.type !== 'playground' ? h('span', { class: `pill ${ctx.saved.score >= 0.7 ? 'good' : 'warn'}` }, `Your score ${Math.round(ctx.saved.score * 100)}%`) : null
     )
   );
   if (activity.prompt) put(box, h('div', { class: 'prose', html: md(activity.prompt) }));
@@ -35,12 +45,9 @@ export function renderActivity(activity, ctx) {
     put(box, h('p', { class: 'muted' }, `Unsupported activity type "${activity.type}".`));
     return box;
   }
-  const mark = (score) => {
-    box.classList.toggle('passed', score >= 0.7);
-    box.classList.toggle('failed', score < 0.7);
-  };
   if (ctx.saved) mark(ctx.saved.score);
-  put(box, 
+  put(
+    box,
     renderer(activity, {
       ...ctx,
       onResult: (r) => {
@@ -54,18 +61,36 @@ export function renderActivity(activity, ctx) {
 
 // ---- helpers ---------------------------------------------------------------
 
-function editor(value, { rows = 10, language } = {}) {
-  const ta = h('textarea', { class: 'editor', spellcheck: 'false', rows, 'aria-label': `${language || 'code'} editor` });
+function editor(value, { language, minLines = 10 } = {}) {
+  const ta = h('textarea', { spellcheck: 'false', autocapitalize: 'off', autocomplete: 'off', 'aria-label': `${language || 'Code'} editor. Tab indents; press Escape then Tab to leave.` });
+  const gutter = h('pre', { class: 'gutter', 'aria-hidden': 'true' });
   ta.value = value || '';
+  let released = false;
+  const paint = () => {
+    const n = Math.max(minLines, ta.value.split('\n').length);
+    gutter.textContent = Array.from({ length: n }, (_, i) => i + 1).join('\n');
+    ta.rows = n;
+  };
+  ta.addEventListener('input', paint);
+  ta.addEventListener('scroll', () => (gutter.scrollTop = ta.scrollTop));
   ta.addEventListener('keydown', (e) => {
-    if (e.key === 'Tab' && !e.shiftKey) {
-      e.preventDefault();
-      const { selectionStart: s, selectionEnd: en } = ta;
-      ta.value = ta.value.slice(0, s) + '  ' + ta.value.slice(en);
-      ta.selectionStart = ta.selectionEnd = s + 2;
+    if (e.key === 'Escape') {
+      released = true;
+      return;
     }
+    if (e.key === 'Tab' && !e.shiftKey && !released) {
+      e.preventDefault();
+      const { selectionStart: st, selectionEnd: en } = ta;
+      ta.value = ta.value.slice(0, st) + '  ' + ta.value.slice(en);
+      ta.selectionStart = ta.selectionEnd = st + 2;
+      paint();
+    } else released = false;
   });
-  return ta;
+  paint();
+  const wrap = h('div', { class: 'code-editor' }, gutter, ta);
+  wrap.textarea = ta;
+  wrap.setValue = (v) => ((ta.value = v), paint());
+  return wrap;
 }
 
 function feedbackBox(tone, content) {
@@ -123,6 +148,134 @@ function seededShuffle(arr, seed) {
 }
 
 const isPreviewLang = (l) => ['html', 'css', 'react', 'jsx', 'tsx'].includes(String(l).toLowerCase());
+
+// ---- code exercise: split view ----------------------------------------------------
+
+const LANG_NAME = { javascript: 'JavaScript', typescript: 'TypeScript', ts: 'TypeScript', jsx: 'React (JSX)', tsx: 'React (TSX)', react: 'React', html: 'HTML', css: 'CSS', python: 'Python 3', py: 'Python 3' };
+
+function codeExercise(a, ctx) {
+  if (a.language === 'python') preloadPython();
+  const total = a.tests?.length || 0;
+  const ed = editor(typeof ctx.saved?.response === 'string' ? ctx.saved.response : a.starter ?? '', { language: LANG_NAME[a.language] || a.language, minLines: 12 });
+  const preview = isPreviewLang(a.language) ? h('div', { class: 'ex-preview' }) : null;
+  const tabs = h('div', { class: 'test-tabs', role: 'tablist', 'aria-label': 'Tests' });
+  const panel = h('div', { class: 'test-panel', role: 'tabpanel', 'aria-live': 'polite' });
+  const summary = h('span', { class: 'ex-summary' });
+  const verdict = h('div', { class: 'ex-verdict' });
+  const out = h('div', { class: 'ex-out' });
+  let hintsUsed = 0;
+  let solutionShown = false;
+  let last = null;
+  let selected = 0;
+
+  const showTests = (r) => {
+    last = r;
+    const results = r ? r.tests : [];
+    const list = (a.tests || []).map((t, i) => ({ name: t.name, res: results.find((x) => x.name === t.name) || (r ? results[i] : null) }));
+    swap(
+      tabs,
+      list.map((t, i) =>
+        h(
+          'button',
+          {
+            type: 'button',
+            role: 'tab',
+            class: `test-tab ${t.res ? (t.res.passed ? 'pass' : 'fail') : ''}`,
+            'aria-selected': String(i === selected),
+            onclick: () => ((selected = i), showTests(last)),
+          },
+          t.res ? (t.res.passed ? '✓' : '✗') : '○',
+          ` Test ${i + 1}`
+        )
+      )
+    );
+    const t = list[selected];
+    swap(
+      panel,
+      t
+        ? [
+            h('div', { class: `t-name ${t.res ? (t.res.passed ? 'pass' : 'fail') : ''}` }, t.res ? `${t.res.passed ? 'Passed' : 'Failed'}: ${t.name}` : t.name),
+            t.res?.error ? h('pre', {}, t.res.error) : null,
+            !t.res ? h('span', { class: 'small muted' }, 'Run the tests to see results.') : null,
+          ]
+        : h('span', { class: 'small muted' }, 'This exercise has no tests.')
+    );
+    if (r) {
+      swap(out, r.stdout?.length ? h('div', { class: 'output', 'aria-label': 'Console output' }, r.stdout.join('\n')) : null, r.errors?.length ? h('div', { class: 'output err' }, r.errors.join('\n')) : null);
+      const passed = r.tests.filter((x) => x.passed).length;
+      swap(summary, h('b', {}, `${passed} of ${total}`), ' tests passed');
+    } else swap(summary, `${total} test${total === 1 ? '' : 's'}`);
+  };
+
+  const run = async () => {
+    runBtn.disabled = submitBtn.disabled = true;
+    swap(summary, h('span', { class: 'spinner' }), a.language === 'python' && !runCode.pyWarm ? ' Loading Python (first run only)…' : ' Running…');
+    const r = await runCode({ language: a.language, code: ed.textarea.value, tests: a.tests, fixture: a.fixture, mount: preview });
+    if (a.language === 'python') runCode.pyWarm = true;
+    const firstFail = r.tests.findIndex((x) => !x.passed);
+    selected = firstFail === -1 ? 0 : firstFail;
+    showTests(r);
+    runBtn.disabled = submitBtn.disabled = false;
+    return r;
+  };
+  const runBtn = h('button', { class: 'btn', type: 'button' }, 'Run tests');
+  runBtn.addEventListener('click', run);
+  const submitBtn = h('button', { class: 'btn primary', type: 'button' }, 'Submit');
+  submitBtn.addEventListener('click', async () => {
+    const r = await run();
+    const passed = r.tests.filter((t) => t.passed).length;
+    let score = total ? passed / total : r.errors.length ? 0 : 1;
+    score = Math.max(0, score - 0.1 * hintsUsed);
+    if (solutionShown) score = Math.min(score, 0.3);
+    swap(
+      verdict,
+      feedbackBox(score >= 0.7 ? 'good' : 'warn', [
+        h('strong', {}, `Submitted: ${passed} of ${total} tests passed, score ${Math.round(score * 100)}%`),
+        hintsUsed ? h('div', { class: 'small' }, `${hintsUsed} hint${hintsUsed > 1 ? 's' : ''} used (−${hintsUsed * 10}%)`) : null,
+        solutionShown ? h('div', { class: 'small' }, 'Solution viewed: capped at 30%') : null,
+        score >= 0.7 && a.explanation ? h('div', { class: 'prose', html: md(a.explanation) }) : null,
+      ])
+    );
+    ctx.onResult({ score, response: ed.textarea.value });
+  });
+
+  const resetBtn = h('button', { class: 'btn small ghost', type: 'button' }, 'Reset code');
+  resetBtn.addEventListener('click', () => {
+    if (ed.textarea.value !== (a.starter ?? '') && !confirm('Replace your code with the starter code?')) return;
+    ed.setValue(a.starter ?? '');
+  });
+  const solutionSlot = h('div');
+  const solBtn = a.solution ? h('button', { class: 'btn small ghost', type: 'button' }, 'Show solution') : null;
+  solBtn?.addEventListener('click', () => {
+    if (!solutionShown && !confirm('Viewing the solution caps this exercise at 30%. Show it?')) return;
+    solutionShown = true;
+    solBtn.remove();
+    swap(solutionSlot, h('div', { class: 'stack' }, h('div', { class: 'eyebrow' }, 'Reference solution'), h('pre', {}, h('code', {}, a.solution))));
+  });
+
+  const prompt = h(
+    'div',
+    { class: 'ex-prompt' },
+    h('div', { class: 'spread' }, h('span', { class: 'eyebrow' }, 'Code exercise'), ctx.saved ? h('span', { class: `pill ${ctx.saved.score >= 0.7 ? 'good' : 'warn'}` }, `Your score ${Math.round(ctx.saved.score * 100)}%`) : null),
+    h('div', { class: 'prose', html: md(a.prompt) }),
+    hints(a, (n) => (hintsUsed = n)),
+    solutionSlot
+  );
+  const work = h(
+    'div',
+    { class: 'ex-work' },
+    h('div', { class: 'ex-toolbar' }, h('span', { class: 'ex-lang' }, 'Language', h('b', {}, LANG_NAME[a.language] || a.language)), h('div', { class: 'row' }, resetBtn, solBtn)),
+    ed,
+    preview,
+    tabs,
+    panel,
+    out,
+    h('div', { class: 'ex-actions' }, summary, h('div', { class: 'row' }, runBtn, submitBtn)),
+    verdict
+  );
+  showTests(null);
+  return h('div', { class: `exercise${ctx.saved ? (ctx.saved.score >= 0.7 ? ' passed' : ' failed') : ''}` }, prompt, work);
+}
 
 // ---- renderers --------------------------------------------------------------
 
@@ -209,67 +362,6 @@ const RENDERERS = {
     });
     if (a.language === 'python') preloadPython();
     put(wrap, input, h('div', { class: 'row', style: { marginTop: '10px' } }, submit), result);
-    return wrap;
-  },
-
-  'code-exercise'(a, ctx) {
-    const wrap = h('div');
-    if (a.language === 'python') preloadPython();
-    const ed = editor(ctx.saved?.response ?? a.starter ?? '', { rows: Math.min(24, Math.max(8, String(a.starter || '').split('\n').length + 2)), language: a.language });
-    const preview = isPreviewLang(a.language) ? h('div') : null;
-    const out = h('div');
-    const verdict = h('div');
-    let hintsUsed = 0;
-    let solutionShown = false;
-    let lastRun = null;
-
-    const run = async () => {
-      runBtn.disabled = submitBtn.disabled = true;
-      swap(out, h('div', { class: 'small muted' }, h('span', { class: 'spinner' }), a.language === 'python' ? ' Running Python (the first run loads Pyodide)…' : ' Running…'));
-      lastRun = await runCode({ language: a.language, code: ed.value, tests: a.tests, fixture: a.fixture, mount: preview });
-      swap(out, outputView(lastRun));
-      runBtn.disabled = submitBtn.disabled = false;
-      return lastRun;
-    };
-
-    const runBtn = h('button', { class: 'btn', type: 'button' }, 'Run tests');
-    runBtn.addEventListener('click', run);
-
-    const submitBtn = h('button', { class: 'btn primary', type: 'button' }, 'Submit');
-    submitBtn.addEventListener('click', async () => {
-      const r = await run();
-      const total = a.tests?.length || 0;
-      const passed = r.tests.filter((t) => t.passed).length;
-      let score = total ? passed / total : r.errors.length ? 0 : 1;
-      score = Math.max(0, score - 0.1 * hintsUsed);
-      if (solutionShown) score = Math.min(score, 0.3);
-      swap(verdict, 
-        feedbackBox(score >= 0.7 ? 'good' : 'warn', [
-          h('strong', {}, `${passed}/${total} tests passed - score ${Math.round(score * 100)}%`),
-          hintsUsed ? h('div', { class: 'small' }, `(${hintsUsed} hint${hintsUsed > 1 ? 's' : ''} used: -${hintsUsed * 10}%)`) : null,
-          solutionShown ? h('div', { class: 'small' }, '(solution viewed: capped at 30%)') : null,
-          score >= 0.7 && a.explanation ? h('div', { class: 'prose', html: md(a.explanation) }) : null,
-        ])
-      );
-      ctx.onResult({ score, response: ed.value });
-    });
-
-    const solBtn = a.solution ? h('button', { class: 'btn ghost', type: 'button' }, 'Show solution') : null;
-    solBtn?.addEventListener('click', () => {
-      if (!solutionShown && !confirm('Viewing the solution caps this exercise at 30%. Show it?')) return;
-      solutionShown = true;
-      solBtn.replaceWith(h('div', {}, h('div', { class: 'small muted' }, 'Reference solution:'), h('pre', {}, h('code', {}, a.solution))));
-    });
-
-    put(wrap, 
-      a.language ? h('div', { class: 'code-ref' }, a.language) : null,
-      ed,
-      h('div', { class: 'row', style: { marginTop: '10px' } }, runBtn, submitBtn, solBtn),
-      hints(a, (n) => (hintsUsed = n)),
-      preview,
-      out,
-      verdict
-    );
     return wrap;
   },
 
@@ -399,7 +491,7 @@ const RENDERERS = {
   playground(a) {
     const wrap = h('div');
     if (a.language === 'python') preloadPython();
-    const ed = editor(a.starter || '', { rows: 12, language: a.language });
+    const ed = editor(a.starter || '', { language: LANG_NAME[a.language] || a.language, minLines: 8 });
     const preview = isPreviewLang(a.language) ? h('div') : null;
     const out = h('div');
     const runBtn = h('button', { class: 'btn primary', type: 'button' }, 'Run');
@@ -407,11 +499,11 @@ const RENDERERS = {
     runBtn.addEventListener('click', async () => {
       runBtn.disabled = true;
       swap(out, h('div', { class: 'small muted' }, h('span', { class: 'spinner' }), ' Running…'));
-      const r = await runCode({ language: a.language, code: ed.value, fixture: a.fixture, mount: preview });
+      const r = await runCode({ language: a.language, code: ed.textarea.value, fixture: a.fixture, mount: preview });
       swap(out, outputView(r));
       runBtn.disabled = false;
     });
-    reset.addEventListener('click', () => (ed.value = a.starter || ''));
+    reset.addEventListener('click', () => ed.setValue(a.starter || ''));
     put(wrap, h('div', { class: 'code-ref' }, `${a.language} - ungraded, experiment freely`), ed, h('div', { class: 'row', style: { marginTop: '10px' } }, runBtn, reset), preview, out);
     return wrap;
   },
